@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#101827"><title>الخدمات</title><style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{min-height:100vh;padding:14px 14px 150px;background:radial-gradient(circle at 15% 15%,#263752 0,transparent 34%),radial-gradient(circle at 90% 85%,#263044 0,transparent 30%),linear-gradient(135deg,#0b1220,#142137 55%,#0c1524);color:#f7f3e9}
+.topHead{max-width:420px;margin:0 auto;padding:6px 2px 12px;display:flex;justify-content:space-between;align-items:center}
+.topHead a{width:38px;height:38px;background:rgba(255,255,255,.06);border:1px solid rgba(216,181,109,.25);border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#f0d69a}
+.topHead a svg{width:18px;height:18px}
+.topHead .tt b{font-size:20px;color:#fff}
+.topHead .tt small{color:#8899b0;font-size:12px;display:block}
+.topHead .logo{width:42px;height:42px;background:linear-gradient(145deg,#e5c783,#b68b42);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#182235}
+.topHead .logo svg{width:20px;height:20px}
+.card{max-width:420px;margin:10px auto;background:linear-gradient(160deg,rgba(30,44,65,.97),rgba(15,25,40,.98));border:1px solid rgba(216,181,109,.25);border-radius:18px;padding:16px;display:flex;gap:12px;align-items:center;text-decoration:none;color:#fff}
+.card .ic{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(216,181,109,.12);border:1px solid rgba(216,181,109,.25);color:#f0d69a}
+.card .ic svg{width:24px;height:24px}
+.card b{font-size:16px;display:block;color:#fff}
+.card small{color:#8899b0;font-size:12px}
+.nav{position:fixed;bottom:34px;left:12px;right:12px;background:#0e1c33;border:1px solid rgba(216,181,109,.65);border-radius:28px;display:flex;justify-content:space-between;align-items:center;padding:6px;max-width:420px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:9999}
+.nav a{flex:1;border:none;background:transparent;text-decoration:none;cursor:pointer;text-align:center;padding:9px 2px;border-radius:20px;color:#c0c9d5;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.nav a svg{width:22px;height:22px}
+.nav .active{background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235}
+.notifDot{position:absolute;top:1px;left:50%;margin-left:2px;min-width:19px;height:19px;padding:0 5px;background:#dc2626;color:#fff;border-radius:20px;border:2px solid #0e1c33;display:none;align-items:center;justify-content:center;font-size:11px;font-weight:900;line-height:1}
+.brandFooter{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:11px;font-weight:700;color:#8899b0;z-index:9998;pointer-events:none}
+.brandFooter b{color:#f0d69a}
+</style></head><body>
+<script>if(location.protocol==='http:'){location.replace('https://'+location.host+location.pathname+location.search);} if(sessionStorage.getItem('isLogged')!=='1' || !sessionStorage.getItem('sb_token')){location.href='index.html'}</script>
+<div class="topHead"><a href="home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a><div class="tt"><b>الخدمات</b><small>اختار الخدمة اللي محتاجها</small></div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div></div>
+<a class="card" href="etisalat-terms.html"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div><div><b>باقات اتصالات</b><small>متاحة دلوقتي - فعلها من رصيدك</small></div></a>
+<a class="card" href="vodafone.html"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg></div><div><b>باقات فودافون</b><small>قريبا - بنجهزها ليك</small></div></a>
+<a class="card" href="recharge.html"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></div><div><b>شحن الرصيد</b><small>اشحن بفودافون كاش او انستا باي</small></div></a>
+<a class="card" href="withdraw.html"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></div><div><b>سحب الرصيد</b><small>اسحب رصيدك على محفظتك - بدون رسوم</small></div></a>
+<a class="card" href="account.html"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><b>صفحتي</b><small>بياناتك ورصيدك وطلباتك</small></div></a>
+<div class="nav">
+<a href="home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>الرئيسية</span></a>
+<a href="services.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>الخدمات</span></a>
+<a href="notifications.html"><span class="notifDot" id="notifDot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>الاشعارات</span></a>
+<a href="account.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>صفحتي</span></a>
+</div>
+<div class="brandFooter"><b>Hamada Riyad</b> ©2027</div>
+<script>
+const SB_URL="https://pmclqzwwbednvytijrsh.supabase.co";
+const SB_KEY="sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
+function getToken(){ return sessionStorage.getItem('sb_token') || ''; }
+function authHeaders(){ let t=getToken(); return {apikey:SB_KEY, Authorization:'Bearer '+(t||SB_KEY), 'Content-Type':'application/json'}; }
+async function checkNotifDot(){
+  try{
+    let r=await fetch(SB_URL+"/rest/v1/rpc/get_unread_count_secure",{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
+    let c=await r.json();
+    let dot=document.getElementById('notifDot');
+    if(!dot) return;
+    c=typeof c==='number'?c:0;
+    if(c>0){ dot.style.display='flex'; dot.innerText = c>99 ? '99+' : String(c); }
+    else { dot.style.display='none'; }
+  }catch(e){}
+}
+checkNotifDot();
+setInterval(checkNotifDot, 30000);
+</script></body></html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#101827"><title>سحب الرصيد</title><style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{min-height:100vh;padding:14px 14px 130px;background:radial-gradient(circle at 15% 15%,#263752 0,transparent 34%),radial-gradient(circle at 90% 85%,#263044 0,transparent 30%),linear-gradient(135deg,#0b1220,#142137 55%,#0c1524);color:#f7f3e9}
+.topHead{max-width:420px;margin:0 auto;padding:6px 2px 12px;display:flex;justify-content:space-between;align-items:center}
+.topHead a{width:38px;height:38px;background:rgba(255,255,255,.06);border:1px solid rgba(216,181,109,.25);border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#f0d69a}
+.topHead a svg{width:18px;height:18px}
+.topHead .tt{text-align:right}.topHead .tt b{font-size:20px;color:#fff}.topHead .tt small{color:#8899b0;font-size:12px;display:block}
+.topHead .logo{width:42px;height:42px;background:linear-gradient(145deg,#e5c783,#b68b42);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#182235}
+.topHead .logo svg{width:20px;height:20px}
+.hero{max-width:420px;margin:6px auto;background:linear-gradient(160deg,#1d2b41,#111c2d);border:1px solid rgba(216,181,109,.25);color:#fff;border-radius:22px;padding:16px}
+.hero .lbl{text-align:left;font-size:13px;color:#aab4c3}
+.hero .balAmt{text-align:left;font-size:32px;font-weight:900;margin-top:4px;direction:ltr}
+.hero .balAmt span{font-size:15px;color:#aab4c3}
+.stats{display:flex;gap:8px;margin-top:14px}
+.stats div{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(216,181,109,.15);border-radius:14px;padding:10px;text-align:right}
+.stats small{font-size:11px;color:#aab4c3;display:flex;align-items:center;gap:4px;justify-content:flex-end}
+.stats small svg{width:13px;height:13px}
+.stats b{font-size:16px;display:block;margin-top:6px;text-align:left;direction:ltr;color:#f0d69a}
+.info{max-width:420px;margin:12px auto;background:rgba(216,181,109,.12);border:1px solid rgba(216,181,109,.25);border-radius:14px;padding:12px;display:flex;gap:8px;font-size:13px;line-height:1.7;align-items:flex-start;color:#e8dfce}
+.info i{width:20px;height:20px;background:#d8b56d;color:#182235;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;font-style:normal;margin-top:2px;font-weight:900}
+.secTitle{max-width:420px;margin:16px auto 0;padding:0 4px;display:flex;justify-content:space-between;align-items:center}
+.secTitle b{font-size:17px;border-right:4px solid #d8b56d;padding-right:8px;color:#fff}
+.secTitle small{color:#8899b0;font-size:12px}
+.card{background:linear-gradient(160deg,rgba(30,44,65,.97),rgba(15,25,40,.98));border:1px solid rgba(216,181,109,.25);max-width:420px;margin:10px auto;border-radius:18px;padding:18px;text-align:center}
+.emptyIcon{width:52px;height:52px;border:2.5px solid #d8b56d;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;color:#d8b56d}
+.emptyIcon svg{width:24px;height:24px}
+.emptyTxt{color:#aab4c3;font-size:15px;font-weight:700}
+.depBtn{background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border:none;padding:13px 28px;border-radius:12px;font-weight:800;font-size:15px;margin-top:14px;cursor:pointer}
+label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px;text-align:right;color:#e8dfce}
+input{width:100%;padding:13px;border:1px solid rgba(210,220,235,.16);background:#0d1727;border-radius:12px;font-size:14px;outline:none;text-align:right;color:#fff}
+input:focus{border-color:#d8b56d}
+.hint{font-size:11px;color:#8899b0;margin-top:5px;text-align:right}
+.calc{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);border-radius:12px;padding:11px;margin-top:12px;font-size:13px;line-height:2;display:none;text-align:right;color:#a7f3d0}
+.calc b{float:left;color:#f0d69a}
+.btn{width:100%;background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border:none;padding:14px;border-radius:12px;font-size:14px;font-weight:800;margin-top:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn svg{width:16px;height:16px}
+.btn:disabled{opacity:.6}
+.filters{max-width:420px;margin:10px auto;padding:0 4px;display:flex;gap:8px;overflow-x:auto}
+.filters button{padding:9px 16px;border-radius:20px;border:1px solid rgba(216,181,109,.25);background:#1a2a44;color:#aab4c3;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
+.filters button.active{background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border-color:#d8b56d}
+.filters button span{background:#dc2626;color:#fff;border-radius:50%;padding:1px 7px;font-size:11px;margin-right:4px}
+.filters button:not(.active) span{background:rgba(255,255,255,.1);color:#fff}
+.histItem{background:linear-gradient(160deg,rgba(30,44,65,.97),rgba(15,25,40,.98));border:1px solid rgba(216,181,109,.15);max-width:420px;margin:8px auto;border-radius:14px;padding:13px 14px;display:flex;justify-content:space-between;align-items:center}
+.histItem .left{text-align:left}.histItem .left b{font-size:16px;color:#fff}
+.histItem .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800;margin-top:5px}
+.badge.ok{background:rgba(34,197,94,.15);color:#a7f3d0}.badge.no{background:rgba(220,38,38,.15);color:#fca5a5}.badge.wait{background:rgba(245,158,11,.15);color:#fde68a}
+.histItem .right{text-align:right}.histItem .right b{font-size:15px;direction:ltr;display:block;color:#fff}.histItem .right small{color:#8899b0;font-size:12px;direction:ltr;display:block;margin-top:3px}
+.stIcon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.stIcon svg{width:14px;height:14px}
+.stIcon.ok{background:#22C55E}.stIcon.no{background:#E4002B}.stIcon.wait{background:#F59E0B}
+.nav{position:fixed;bottom:14px;left:12px;right:12px;background:#1a2a44;border:1px solid rgba(216,181,109,.25);border-radius:28px;display:flex;justify-content:space-between;align-items:center;padding:8px;max-width:420px;margin:0 auto;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:50}
+.nav button,.nav a{flex:1;border:none;background:transparent;text-decoration:none;cursor:pointer;text-align:center;padding:8px 2px;border-radius:20px;color:#8899b0;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.nav button svg,.nav a svg{width:22px;height:22px}
+.nav .active{background:rgba(216,181,109,.15);color:#f0d69a}
+.notifDot{position:absolute;top:2px;left:50%;margin-left:2px;min-width:19px;height:19px;padding:0 5px;background:#dc2626;color:#fff;border-radius:20px;border:2px solid #1a2a44;display:none;align-items:center;justify-content:center;font-size:11px;font-weight:900;line-height:1}
+.overlay{position:fixed;inset:0;background:rgba(3,8,16,.78);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;z-index:99}
+.overlay.show{display:flex}
+.popup{background:linear-gradient(160deg,#1d2b41,#111c2d);border:1px solid rgba(216,181,109,.25);width:100%;max-width:330px;border-radius:22px;padding:24px 18px;text-align:center}
+.spinner{width:50px;height:50px;border:4px solid rgba(216,181,109,.2);border-top:4px solid #d8b56d;border-radius:50%;margin:0 auto 12px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.popIcon{width:74px;height:74px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center}
+.popIcon svg{width:36px;height:36px}
+.popIcon.ok{border:3.5px solid #22C55E;color:#22C55E}.popIcon.err{border:3.5px solid #EF4444;color:#EF4444}
+</style></head><body>
+<script>if(location.protocol==='http:'){location.replace('https://'+location.host+location.pathname+location.search);} if(sessionStorage.getItem('isLogged')!=='1' || !sessionStorage.getItem('sb_token')){location.href='index.html'}</script>
+<div class="topHead"><a href="home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a><div class="tt"><b>سحب الرصيد</b><small>حوّل رصيدك لمحفظتك</small></div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div></div>
+<div class="hero"><div class="lbl">الرصيد المتاح للسحب</div><div class="balAmt"><b id="balTxt">0.00</b> <span>جنيه</span></div>
+<div class="stats">
+<div><small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> رصيد معلق</small><b id="statPending">0</b></div>
+<div><small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> سحب قيد التنفيذ</small><b id="statExec">0</b></div>
+<div><small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> اتسحب قبل كده</small><b id="statDone">0</b></div>
+</div></div>
+<div class="info"><i>i</i><span>طلب السحب بيتنفذ خلال 48 ساعة عمل. السحب مجاني 100% من غير اي رسوم.</span></div>
+<div class="secTitle"><b>طلب سحب جديد</b><small>المبلغ هيوصلك على محفظة كاش</small></div>
+<div class="card" id="newReqCard">
+<div id="emptyState"><div class="emptyIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="8" y1="15" x2="16" y2="15"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></div><div class="emptyTxt">مفيش رصيد متاح للسحب دلوقتي</div><button class="depBtn" onclick="location.href='recharge.html'">إيداع رصيد</button></div>
+<div id="formState" style="display:none">
+<label>مبلغ السحب (جنيه) *</label><input id="amt" type="number" placeholder="اكتب المبلغ" oninput="calcFee()"><div class="hint">أقل مبلغ - 50 ، أكبر مبلغ - 500</div>
+<div class="calc" id="calcBox">المبلغ: <b id="cAmt">0</b><br>الرسوم: <b id="cFee">0</b><br>الصافي اللي هيوصلك: <b id="cNet" style="color:#4ade80">0</b></div>
+<label>رقم المحفظة (كاش) *</label><input id="wallet" type="tel" maxlength="11" placeholder="01XXXXXXXXX" dir="ltr" style="text-align:right" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)"><div class="hint">اكتب رقم المحفظة بدون مسافات</div>
+<button class="btn" id="reqBtn" onclick="requestWithdraw()">تأكيد وإرسال الطلب <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+</div>
+</div>
+<div class="secTitle"><b>طلبات السحب</b><small>آخر 100 طلب</small></div>
+<div class="filters">
+<button class="active" onclick="setHistFilter('all',this)">الكل <span id="cAll">0</span></button>
+<button onclick="setHistFilter('pending',this)">قيد التنفيذ <span id="cPend">0</span></button>
+<button onclick="setHistFilter('approved',this)">تم السحب <span id="cDone">0</span></button>
+</div>
+<div id="history"></div>
+<div style="text-align:center;color:#8899b0;font-size:11px;margin-top:10px">Hamada Riyad © 2026</div>
+<div class="nav">
+<a href="home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>الرئيسية</span></a>
+<a href="notifications.html"><span class="notifDot" id="notifDot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>الإشعارات</span></a>
+<a href="account.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>صفحتي</span></a>
+<button onclick="doLogout()" style="color:#fca5a5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>خروج</span></button>
+</div>
+<div class="overlay" id="loadOv"><div class="popup"><div class="spinner"></div><h3 style="color:#fff">جاري المعالجة...</h3><p style="color:#aab4c3;font-size:12px;margin-top:6px">بنرسل طلب السحب...</p></div></div>
+<div class="overlay" id="okOv"><div class="popup"><div class="popIcon ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><h3 id="okTitle" style="color:#fff">تم استلام طلب السحب</h3><p id="okMsg" style="color:#aab4c3;font-size:13px;line-height:1.7;margin-top:6px">طلبك اتسجل وهيتم مراجعته وتنفيذه خلال 48 ساعة عمل.</p><button onclick="location.href='home.html'" style="margin-top:14px;background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border:none;padding:11px 32px;border-radius:11px;font-weight:800;cursor:pointer">حسناً</button></div></div>
+<div class="overlay" id="errOv"><div class="popup"><div class="popIcon err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div><h3 id="errTitle" style="color:#fff">خطأ</h3><p id="errMsg" style="color:#aab4c3;font-size:13px;line-height:1.7;margin-top:6px">حصل خطأ، حاول تاني</p><button onclick="closeErr()" style="margin-top:14px;background:#EF4444;color:#fff;border:none;padding:11px 32px;border-radius:11px;font-weight:800;cursor:pointer">حسناً</button></div></div>
+<script>
+const SB_URL="https://pmclqzwwbednvytijrsh.supabase.co";
+const SB_KEY="sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
+function getToken(){ return sessionStorage.getItem('sb_token') || ''; }
+function authHeaders(){ let t=getToken(); return {apikey:SB_KEY, Authorization:'Bearer '+(t||SB_KEY), 'Content-Type':'application/json'}; }
+let myAmt=0, myFee=0, myNet=0, bal=0, myHistory=[], histFilter='all';
+async function doLogout(){ let t=getToken(); if(t){ try{ await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}); }catch(e){} } sessionStorage.clear(); location.href='index.html'}
+function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function showErr(title,msg){ document.getElementById('errTitle').innerText=title; document.getElementById('errMsg').innerText=msg; document.getElementById('errOv').classList.add('show'); }
+function closeErr(){ document.getElementById('errOv').classList.remove('show'); }
+async function callRpc(name,body){
+  let r=await fetch(SB_URL+"/rest/v1/rpc/"+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body||{})});
+  if(!r.ok) throw new Error(await r.text());
+  return r.json().catch(()=>null);
+}
+async function loadBal(){
+  try{
+    let v=await callRpc('get_balance_secure',{});
+    if(typeof v==='number'){ bal=v; document.getElementById('balTxt').innerText=bal.toFixed(2); updateFormState(); }
+  }catch(e){}
+}
+function updateFormState(){
+  let hasBal = bal>=50;
+  document.getElementById('emptyState').style.display=hasBal?'none':'block';
+  document.getElementById('formState').style.display=hasBal?'block':'none';
+}
+function setHistFilter(f,el){ histFilter=f; document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active')); el.classList.add('active'); renderHistory(); }
+async function loadHistory(){
+  try{
+    let list=await callRpc('list_my_withdrawals_secure',{});
+    if(!Array.isArray(list)) list=[];
+    myHistory=list;
+    let pend=list.filter(x=>x.status==='pending');
+    let done=list.filter(x=>x.status==='approved');
+    document.getElementById('cAll').innerText=list.length;
+    document.getElementById('cPend').innerText=pend.length;
+    document.getElementById('cDone').innerText=done.length;
+    document.getElementById('statPending').innerText='0';
+    document.getElementById('statExec').innerText=pend.reduce((s,x)=>s+Number(x.amount||0),0).toLocaleString('ar-EG');
+    document.getElementById('statDone').innerText=done.reduce((s,x)=>s+Number(x.amount||0),0).toLocaleString('ar-EG');
+    renderHistory();
+  }catch(e){ document.getElementById('history').innerHTML='<div style="text-align:center;color:#8899b0;padding:20px">مش قادر اجيب السجل</div>'; }
+}
+function renderHistory(){
+  let h=document.getElementById('history');
+  let list=myHistory.filter(x=> histFilter==='all' ? true : x.status===histFilter);
+  if(!list.length){ h.innerHTML='<div style="text-align:center;color:#8899b0;padding:20px;font-size:13px">لسه مفيش طلبات في القسم ده</div>'; return; }
+  h.innerHTML=list.map(x=>{
+    let st=x.status==='approved'?'ok':x.status==='rejected'?'no':'wait';
+    let icSvg=x.status==='approved'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':x.status==='rejected'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+    let badgeTxt=x.status==='approved'?'تم السحب':x.status==='rejected'?'ملغي':'قيد التنفيذ';
+    let badgeCls=x.status==='pending'?'wait':x.status==='rejected'?'no':'ok';
+    let dt=new Date(x.created_at||Date.now());
+    let dateStr=dt.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' '+dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+    return '<div class="histItem"><div class="right"><b>'+esc(x.wallet)+'</b><small>'+esc(dateStr)+'</small></div><div style="display:flex;gap:10px;align-items:center"><div class="left"><b>'+esc(x.amount)+' ج</b><br><span class="badge '+badgeCls+'">'+badgeTxt+'</span></div><div class="stIcon '+st+'">'+icSvg+'</div></div></div>';
+  }).join('');
+}
+loadBal(); loadHistory(); updateFormState();
+function calcFee(){
+  let a=parseFloat(document.getElementById('amt').value||0);
+  if(!a){ document.getElementById('calcBox').style.display='none'; return; }
+  document.getElementById('calcBox').style.display='block';
+  document.getElementById('cAmt').innerText=a+' ج';
+  document.getElementById('cFee').innerText='مجاني - 0 ج';
+  document.getElementById('cNet').innerText=a+' ج';
+  myAmt=a; myFee=0; myNet=a;
+}
+async function requestWithdraw(){
+  let a=parseFloat(document.getElementById('amt').value);
+  let w=document.getElementById('wallet').value.trim();
+  if(!a||a<50||a>500){ showErr('مبلغ غلط','المبلغ من 50 لـ 500 جنيه'); return; }
+  if(a>bal){ showErr('رصيد غير كافي','رصيدك مش كفاية للسحب ده'); return; }
+  if(!/^01[0-9]{9}$/.test(w)){ showErr('رقم غلط','اكتب رقم المحفظة 11 رقم وبيبدأ بـ 01'); return; }
+  calcFee();
+  if(!confirm('متأكد تسحب '+myAmt+' ج على محفظة '+w+' ؟')) return;
+  document.getElementById('loadOv').classList.add('show');
+  try{
+    let ok=await callRpc('create_withdrawal_secure',{p_amount:myAmt,p_wallet:w,p_fee:0,p_net:myAmt});
+    if(!ok) throw new Error('الرصيد غير كافي');
+    document.getElementById('loadOv').classList.remove('show');
+    document.getElementById('okTitle').innerText='تم انشاء طلب السحب';
+    document.getElementById('okMsg').innerText='تم انشاء طلب سحب '+myAmt+' ج على محفظة '+w+' وجاري المراجعة، وهيتم التنفيذ خلال 48 ساعة عمل.';
+    document.getElementById('okOv').classList.add('show');
+    loadBal(); loadHistory(); checkNotifDot();
+  }catch(e){
+    document.getElementById('loadOv').classList.remove('show');
+    showErr('حصل خطأ','حصل خطأ، حاول تاني - '+e.message);
+  }
+}
+async function checkNotifDot(){
+  try{
+    let r=await fetch(SB_URL+"/rest/v1/rpc/get_unread_count_secure",{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
+    let c=await r.json();
+    let dot=document.getElementById('notifDot');
+    if(!dot) return;
+    c=typeof c==='number'?c:0;
+    if(c>0){ dot.style.display='flex'; dot.innerText = c>99 ? '99+' : String(c); }
+    else { dot.style.display='none'; }
+  }catch(e){}
+}
+checkNotifDot();
+setInterval(checkNotifDot, 30000);
+</script></body></html>

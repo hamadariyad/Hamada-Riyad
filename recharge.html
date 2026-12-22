@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#101827"><title>شحن الرصيد</title><style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{min-height:100vh;padding:14px 14px 150px;background:radial-gradient(circle at 15% 15%,#263752 0,transparent 34%),radial-gradient(circle at 90% 85%,#263044 0,transparent 30%),linear-gradient(135deg,#0b1220,#142137 55%,#0c1524);color:#f7f3e9}
+.ic{width:20px;height:20px;flex-shrink:0;vertical-align:middle}
+.ic-sm{width:16px;height:16px;flex-shrink:0}
+.ic-lg{width:28px;height:28px}
+.header{display:flex;align-items:center;gap:10px;max-width:420px;margin:0 auto;padding:8px 0}
+.header a{width:38px;height:38px;background:rgba(255,255,255,.06);border:1px solid rgba(216,181,109,.25);border-radius:11px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#f0d69a}
+.header h2{font-size:19px;color:#fff}
+.header p{font-size:12px;color:#8899b0}
+.balance{background:linear-gradient(160deg,#1d2b41,#111c2d);border:1px solid rgba(216,181,109,.25);color:#fff;max-width:420px;margin:12px auto;border-radius:18px;padding:16px;position:relative;overflow:hidden}
+.balance small{color:#aab4c3;font-size:12px}
+.balance b{font-size:28px;display:block;margin-top:2px;color:#fff}
+.balance span{position:absolute;left:16px;top:16px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);padding:6px 11px;border-radius:20px;font-size:11px;color:#a7f3d0;display:flex;align-items:center;gap:5px}
+.card{background:linear-gradient(160deg,rgba(30,44,65,.97),rgba(15,25,40,.98));border:1px solid rgba(216,181,109,.25);max-width:420px;margin:12px auto;border-radius:18px;padding:16px}
+.card h3{font-size:15px;margin-bottom:12px;color:#fff;display:flex;align-items:center;gap:8px}
+.amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.amounts button{padding:12px;border:1px solid rgba(216,181,109,.25);border-radius:12px;background:#0d1727;color:#aab4c3;font-weight:800;font-size:14px;cursor:pointer}
+.amounts button.active{background:rgba(216,181,109,.15);border-color:#d8b56d;color:#f0d69a}
+label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px;color:#e8dfce}
+input{width:100%;padding:13px;border:1px solid rgba(210,220,235,.16);background:#0d1727;border-radius:12px;font-size:14px;outline:none;color:#fff}
+input:focus{border-color:#d8b56d}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tabs button{padding:11px 4px;border:1px solid rgba(216,181,109,.25);border-radius:12px;background:#0d1727;font-size:12px;font-weight:800;cursor:pointer;color:#aab4c3}
+.tabs button.active{background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border-color:#d8b56d}
+.payBox{background:rgba(216,181,109,.08);border:1.5px dashed rgba(216,181,109,.5);border-radius:14px;padding:13px;margin-top:12px;display:none}
+.payBox.show{display:block}
+.payBox .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.payBox b{font-size:17px;letter-spacing:1px;direction:ltr;color:#fff}
+.copyBtn{background:#1a2a44;border:1px solid rgba(216,181,109,.25);color:#f0d69a;padding:9px 14px;border-radius:9px;font-weight:800;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:6px}
+.linkBtn{background:#7C3AED;color:#fff;border:none;padding:9px 14px;border-radius:9px;font-weight:800;cursor:pointer;font-size:12px;text-decoration:none;display:inline-block;text-align:center}
+.hint{font-size:12px;color:#8899b0;margin-top:8px;line-height:1.6}
+.btn{width:100%;background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border:none;padding:15px;border-radius:13px;font-size:15px;font-weight:800;margin-top:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.steps{font-size:12px;color:#aab4c3;line-height:2}
+.upload{border:2px dashed rgba(216,181,109,.4);border-radius:14px;padding:18px;text-align:center;background:#0d1727;cursor:pointer;margin-top:6px;position:relative;overflow:hidden}
+.upload.hasImg{padding:0;border-style:solid;border-color:#22C55E}
+.upload input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upload img{width:100%;display:none;max-height:220px;object-fit:cover}
+.upload.hasImg img{display:block}
+.upload .txt{font-size:13px;color:#aab4c3;line-height:1.7}
+.upload .txt span{font-size:28px;display:block}
+.overlay{position:fixed;inset:0;background:rgba(3,8,16,.78);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;z-index:99}
+.overlay.show{display:flex}
+.popup{background:linear-gradient(160deg,#1d2b41,#111c2d);border:1px solid rgba(216,181,109,.25);width:100%;max-width:320px;border-radius:22px;padding:26px 20px;text-align:center}
+.popup h3{color:#fff}.popup p{color:#aab4c3}
+.spinner{width:50px;height:50px;border:4px solid rgba(216,181,109,.2);border-top:4px solid #d8b56d;border-radius:50%;margin:0 auto 12px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.nav{position:fixed;bottom:34px;left:12px;right:12px;background:#0e1c33;border:1px solid rgba(216,181,109,.65);border-radius:28px;display:flex;justify-content:space-between;align-items:center;padding:6px;max-width:420px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:9999}
+.nav a{flex:1;border:none;background:transparent;text-decoration:none;cursor:pointer;text-align:center;padding:9px 2px;border-radius:20px;color:#c0c9d5;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+.nav a svg{width:22px;height:22px}
+.nav .active{background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235}
+.notifDot{position:absolute;top:1px;left:50%;margin-left:2px;min-width:19px;height:19px;padding:0 5px;background:#dc2626;color:#fff;border-radius:20px;border:2px solid #0e1c33;display:none;align-items:center;justify-content:center;font-size:11px;font-weight:900;line-height:1}
+.brandFooter{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:11px;font-weight:700;color:#8899b0;z-index:9998;pointer-events:none}
+.brandFooter b{color:#f0d69a}
+.popIcon{width:74px;height:74px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center}
+.popIcon svg{width:36px;height:36px}
+.popIcon.ok{border:3.5px solid #22C55E;color:#22C55E}.popIcon.err{border:3.5px solid #EF4444;color:#EF4444}
+</style></head><body>
+<script>if(location.protocol==='http:'){location.replace('https://'+location.host+location.pathname+location.search);} if(sessionStorage.getItem('isLogged')!=='1' || !sessionStorage.getItem('sb_token')){location.href='index.html'}</script>
+<div class="header"><a href="home.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a><div><h2>شحن الرصيد</h2><p>اشحن رصيدك في دقيقة واحدة</p></div></div>
+<div class="balance"><small>الرصيد الحالي</small><b id="bal">0.00 جنيه</b><span><span style="width:8px;height:8px;background:#22C55E;border-radius:50%;display:inline-block"></span> متاح الآن</span></div>
+<div class="card"><h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg> اختر مبلغ الشحن</h3><div class="amounts">
+<button onclick="setAmt(50,this)">50 ج</button><button onclick="setAmt(100,this)">100 ج</button><button onclick="setAmt(200,this)">200 ج</button><button onclick="setAmt(500,this)">500 ج</button><button onclick="setAmt(1000,this)">1000 ج</button><button onclick="setAmt(2000,this)">2000 ج</button>
+</div><label>المبلغ (جنيه)</label><input id="amount" type="number" placeholder="اكتب المبلغ - مثال 100"></div>
+<div class="card"><h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="20" height="16" rx="2"/><line x1="1" y1="10" x2="21" y2="10"/></svg> اختر طريقة الدفع</h3><div class="tabs">
+<button id="t-voda" class="active" onclick="showPay('voda')">فودافون كاش</button>
+<button id="t-etisalat" onclick="showPay('etisalat')">اتصالات كاش</button>
+<button id="t-insta" onclick="showPay('insta')">انستا باي</button>
+</div>
+<div class="payBox show" id="box-voda"><div class="row"><div><small style="color:#8899b0">حول على رقم فودافون كاش</small><br><b id="vodaNum">01558825533</b></div><button class="copyBtn" onclick="copyNum('vodaNum')"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> نسخ</button></div><div class="hint">1- حول المبلغ على الرقم اللي فوق<br>2- خد سكرين شوت للتحويل<br>3- ارفع الصورة تحت واضغط تأكيد</div></div>
+<div class="payBox" id="box-etisalat"><div class="row"><div><small style="color:#8899b0">حول على رقم اتصالات كاش</small><br><b id="etisalatNum">01141155147</b></div><button class="copyBtn" onclick="copyNum('etisalatNum')"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> نسخ</button></div><div class="hint">1- حول المبلغ على الرقم اللي فوق<br>2- خد سكرين شوت للتحويل</div></div>
+<div class="payBox" id="box-insta"><div class="row"><div><small style="color:#8899b0">ادفع من خلال رابط انستا باي</small><br><b style="font-size:13px;direction:ltr">hamada_riyad@instapay</b></div><a class="linkBtn" href="https://ipn.eg/S/hamada_riyad/instapay/6HiRXX" target="_blank" rel="noopener">فتح رابط انستا باي</a></div><div class="hint">1- دوس على فتح الرابط وحول المبلغ<br>2- خد سكرين شوت للتحويل وارفعه تحت</div></div>
+<label>رقمك اللي حولت منه</label><input id="from" type="tel" maxlength="11" placeholder="01XXXXXXXXX">
+<label><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> صورة / سكرين التحويل *</label>
+<div class="upload" id="upBox"><input id="shot" type="file" accept="image/*" onchange="previewShot(event)"><img id="shotPreview"><div class="txt" id="upTxt"><svg class="ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 6px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><b>اضغط لرفع سكرين التحويل</b><br><small>لازم الصورة تكون واضحة وفيها المبلغ ورقم العملية</small></div></div>
+<button class="btn" onclick="confirmRecharge()">تأكيد الشحن <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+</div>
+<div class="card"><h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> خطوات الشحن</h3><div class="steps"><b>1.</b> اختار المبلغ وطريقة الدفع<br><b>2.</b> حول المبلغ على الرقم / الرابط<br><b>3.</b> خد سكرين شوت وارفعه فوق<br><b>4.</b> هنضيف الرصيد بعد المراجعة في خلال دقائق</div></div>
+<div class="nav">
+<a href="home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>الرئيسية</span></a>
+<a href="services.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>الخدمات</span></a>
+<a href="notifications.html"><span class="notifDot" id="notifDot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>الاشعارات</span></a>
+<a href="account.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>صفحتي</span></a>
+</div>
+<div class="brandFooter"><b>Hamada Riyad</b> ©2027</div>
+<div class="overlay" id="loadOv"><div class="popup"><div class="spinner"></div><h3>جاري المعالجة...</h3><p style="font-size:13px;margin-top:6px">بنرفع الصورة وبنرسل طلب الشحن...</p></div></div>
+<div class="overlay" id="okOv"><div class="popup"><div class="popIcon ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><h3>تم استلام طلبك</h3><p style="font-size:13px;line-height:1.7;margin-top:6px">تم استلام طلب الشحن بنجاح.<br>جاري مراجعة صورة التحويل وسيتم إضافة الرصيد خلال دقائق.</p><button onclick="goHome()" style="margin-top:16px;background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border:none;padding:11px 34px;border-radius:11px;font-weight:800;cursor:pointer">حسناً</button></div></div>
+<div class="overlay" id="errOv"><div class="popup"><div class="popIcon err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div><h3 id="errTitle" style="color:#fff">خطأ</h3><p id="errMsg" style="font-size:13px;line-height:1.7;margin-top:6px">حصل خطأ، حاول تاني</p><button onclick="closeErr()" style="margin-top:14px;background:#EF4444;color:#fff;border:none;padding:11px 32px;border-radius:11px;font-weight:800;cursor:pointer">حسناً</button></div></div>
+<script>
+const SB_URL="https://pmclqzwwbednvytijrsh.supabase.co";
+const SB_KEY="sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
+function getToken(){ return sessionStorage.getItem('sb_token') || ''; }
+function authHeaders(){ let t=getToken(); return {apikey:SB_KEY, Authorization:'Bearer '+(t||SB_KEY), 'Content-Type':'application/json'}; }
+let curMethod='فودافون كاش', curMethodKey='vodafone_cash', shotData='', shotFile=null;
+function showErr(title,msg){ document.getElementById('errTitle').innerText=title; document.getElementById('errMsg').innerText=msg; document.getElementById('errOv').classList.add('show'); }
+function closeErr(){ document.getElementById('errOv').classList.remove('show'); }
+function showOk(title,msg){ document.getElementById('okOv').querySelector('h3').innerText=title; document.getElementById('okOv').querySelector('p').innerText=msg; document.getElementById('okOv').classList.add('show'); }
+async function loadBal(){
+  try{
+    let r=await fetch(SB_URL+"/rest/v1/rpc/get_balance_secure",{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
+    let v=await r.json();
+    if(typeof v==='number') document.getElementById('bal').innerText=v.toFixed(2)+' جنيه';
+  }catch(e){}
+}
+loadBal();
+function setAmt(v,el){document.getElementById('amount').value=v;document.querySelectorAll('.amounts button').forEach(b=>b.classList.remove('active'));el.classList.add('active');}
+function showPay(type){document.querySelectorAll('.payBox').forEach(b=>b.classList.remove('show'));document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));document.getElementById('box-'+type).classList.add('show');document.getElementById('t-'+type).classList.add('active');curMethod=type==='voda'?'فودافون كاش':type==='etisalat'?'اتصالات كاش':'انستا باي';curMethodKey=type==='voda'?'vodafone_cash':type==='etisalat'?'etisalat_cash':'instapay';}
+function copyNum(id){
+  let t=document.getElementById(id).innerText;
+  if(navigator.clipboard) navigator.clipboard.writeText(t);
+  let b=event && event.target ? event.target.closest('button') : null;
+  if(!b) return;
+  let old=b.innerText; b.innerText='تم النسخ';
+  setTimeout(()=>{b.innerText=old;},1500);
+}
+function previewShot(e){let f=e.target.files[0];if(!f)return; if(f.size>5*1024*1024){showErr('الصورة كبيرة','اختر صورة اقل من 5 ميجا');e.target.value='';return;} if(!f.type.startsWith('image/')){showErr('صورة غلط','اختر صورة بس');e.target.value='';return;} shotFile=f;let r=new FileReader();r.onload=function(){shotData=r.result;document.getElementById('shotPreview').src=shotData;document.getElementById('upBox').classList.add('hasImg');document.getElementById('upTxt').style.display='none';};r.readAsDataURL(f);}
+async function uploadShot(){
+  if(!shotFile) return '';
+  let ext=(shotFile.name.split('.').pop()||'jpg').toLowerCase();
+  if(!['jpg','jpeg','png','webp'].includes(ext)) ext='jpg';
+  let fileName='dep_'+Date.now()+'_'+Math.floor(Math.random()*1000000)+'.'+ext;
+  let token=getToken();
+  let up=await fetch(SB_URL+"/storage/v1/object/deposits/"+fileName,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+(token||SB_KEY),"Content-Type":shotFile.type||"image/jpeg","x-upsert":"false"},body:shotFile});
+  if(!up.ok) throw new Error('فشل رفع الصورة - حاول تاني');
+  return SB_URL+"/storage/v1/object/public/deposits/"+fileName;
+}
+async function confirmRecharge(){
+  let amt=parseFloat(document.getElementById('amount').value);
+  let from=document.getElementById('from').value.trim();
+  if(!amt||amt<10||amt>50000){showErr('مبلغ غلط','اكتب مبلغ من 10 لـ 50000 جنيه');return;}
+  if(!/^01[0-9]{9}$/.test(from)){showErr('رقم غلط','اكتب رقمك اللي حولت منه 11 رقم ويبدأ بـ 01');return;}
+  if(!shotFile){showErr('صورة ناقصة','ارفع سكرين التحويل الاول');return;}
+  if(!getToken()){showErr('سجل دخول','سجل دخول الاول');location.href='index.html';return;}
+  document.getElementById('loadOv').classList.add('show');
+  try{
+    let shotUrl=await uploadShot();
+    let r=await fetch(SB_URL+"/rest/v1/rpc/create_deposit_secure",{method:"POST",headers:authHeaders(),body:JSON.stringify({p_amount:amt,p_method:curMethodKey,p_from:from,p_shot_url:shotUrl})});
+    if(!r.ok) throw new Error(await r.text());
+    let ok=await r.json();
+    if(!ok) throw new Error('الحساب مش مربوط - سجل خروج ودخول تاني مرة واحدة');
+    document.getElementById('loadOv').classList.remove('show');
+    showOk('تم','تم انشاء طلب شحن حسابك بمبلغ '+amt+' ج من رقم '+from+' وجاري المراجعة');
+    checkNotifDot();
+  }catch(e){
+    document.getElementById('loadOv').classList.remove('show');
+    showErr('حصل خطأ','حصل خطأ: '+e.message);
+  }
+}
+function goHome(){location.href='home.html';}
+async function checkNotifDot(){
+  try{
+    let r=await fetch(SB_URL+"/rest/v1/rpc/get_unread_count_secure",{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
+    let c=await r.json();
+    let dot=document.getElementById('notifDot');
+    if(!dot) return;
+    c=typeof c==='number'?c:0;
+    if(c>0){ dot.style.display='flex'; dot.innerText = c>99 ? '99+' : String(c); }
+    else { dot.style.display='none'; }
+  }catch(e){}
+}
+checkNotifDot();
+setInterval(checkNotifDot, 30000);
+</script></body></html>

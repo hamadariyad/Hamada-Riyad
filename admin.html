@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#101827"><title>لوحة الادمن</title><style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{min-height:100vh;padding:16px 14px 40px;background:radial-gradient(circle at 15% 15%,#263752 0,transparent 34%),radial-gradient(circle at 90% 85%,#263044 0,transparent 30%),linear-gradient(135deg,#0b1220,#142137 55%,#0c1524);color:#f7f3e9}
+.box{max-width:520px;margin:0 auto}
+h2{text-align:center;margin:10px 0 16px;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
+h2 svg{width:22px;height:22px;color:#f0d69a}
+.card{background:linear-gradient(160deg,rgba(30,44,65,.97),rgba(15,25,40,.98));border:1px solid rgba(216,181,109,.25);border-radius:16px;padding:16px;margin-bottom:12px}
+.card h3{color:#fff;display:flex;align-items:center;gap:8px}
+.card h3 svg{width:18px;height:18px;color:#f0d69a}
+button{width:100%;padding:13px;border:none;border-radius:12px;font-weight:800;cursor:pointer;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px}
+button svg{width:16px;height:16px}
+.btnRed{background:#dc2626;color:#fff}.btnGreen{background:#22C55E;color:#fff}
+.req{border-bottom:1px solid rgba(216,181,109,.15);padding:12px 0}
+.req b{font-size:15px;color:#fff;display:flex;align-items:center;gap:6px}
+.req b svg{width:16px;height:16px;color:#f0d69a}
+.req p{font-size:13px;color:#aab4c3;margin-top:4px;line-height:1.7}
+.row{display:flex;gap:8px;margin-top:10px}.row button{margin:0;padding:11px;font-size:14px}
+.badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
+.wait{background:rgba(245,158,11,.15);color:#fde68a}.done{background:rgba(34,197,94,.15);color:#a7f3d0}.no{background:rgba(220,38,38,.15);color:#fca5a5}
+.waBtn{background:#25D366;color:#fff}
+.delBtn{background:rgba(255,255,255,.06);border:1px solid rgba(216,181,109,.25);color:#aab4c3}
+.tabs{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.tabs button{flex:1;padding:18px;font-size:17px;color:#172235;min-width:100px;margin:0;background:linear-gradient(110deg,#b88d48,#e8cc8b)}
+.hidden{display:none}
+.shotImg{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px;border:1px solid rgba(216,181,109,.25)}
+input.search{width:100%;padding:12px;border:1px solid rgba(210,220,235,.16);background:#0d1727;border-radius:12px;font-size:14px;outline:none;margin-bottom:10px;color:#fff}
+input.search::placeholder{color:#8899b0}
+.userBal{color:#f0d69a;font-weight:800}
+.backBtn{background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235}
+.menuTitle{text-align:center;color:#aab4c3;font-size:14px;margin-bottom:12px}
+.popOverlay{position:fixed;inset:0;background:rgba(3,8,16,.78);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;z-index:9999}
+.popOverlay.show{display:flex}
+.popBox{background:linear-gradient(160deg,#1d2b41,#111c2d);border:1px solid rgba(216,181,109,.25);width:100%;max-width:320px;border-radius:22px;padding:26px 20px 20px;text-align:center;animation:popIn .35s}
+@keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.popIcon{width:74px;height:74px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center}
+.popIcon svg{width:36px;height:36px}
+.popIcon.ok{border:3.5px solid #22C55E;color:#22C55E}.popIcon.err{border:3.5px solid #EF4444;color:#EF4444}
+.popBox h3{font-size:19px;margin-bottom:6px;color:#fff}
+.popBox p{color:#aab4c3;font-size:13px;line-height:1.7}
+.popBox .popBtn{margin-top:16px;background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border:none;padding:11px 34px;border-radius:11px;font-weight:800;cursor:pointer;width:auto;min-width:120px}
+.confirmRow{display:flex;gap:8px;margin-top:16px}
+.confirmRow button{margin:0;padding:12px}
+.confirmRow .yesBtn{background:#22C55E;color:#fff}
+.confirmRow .noBtn{background:rgba(255,255,255,.08);color:#fff}
+.confirmRow.danger .yesBtn{background:#dc2626}
+</style></head><body><div class="box">
+<h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> لوحة الادمن</h2>
+<div id="menu">
+<p class="menuTitle">اختار قسم عشان تدخله</p>
+<div class="tabs">
+<button onclick="showTab('charge')">شحن <span id="cCharge">(0)</span></button>
+<button onclick="showTab('activate')">تفعيل <span id="cActive">(0)</span></button>
+<button onclick="showTab('withdraw')">سحب <span id="cWithdraw">(0)</span></button>
+<button onclick="showTab('users')">المستخدمين <span id="cUsers">(0)</span></button>
+</div>
+<button class="btnRed" onclick="logoutAdmin()">تسجيل خروج</button>
+</div>
+<div id="pages" class="hidden">
+<button class="backBtn" onclick="goMenu()">رجوع للقايمة</button>
+<div id="boxCharge" class="hidden"><div class="card"><h3>طلبات الشحن - <span id="countCharge">0</span></h3><div id="listCharge"></div></div></div>
+<div id="boxActivate" class="hidden"><div class="card"><h3>طلبات التفعيل - <span id="countActive">0</span></h3><div id="listActive"></div></div></div>
+<div id="boxWithdraw" class="hidden"><div class="card"><h3>طلبات السحب - <span id="countWithdraw">0</span></h3><div id="listWithdraw"></div></div></div>
+<div id="boxUsers" class="hidden"><div class="card"><h3>كل اللي سجلوا - <span id="countUsers">0</span></h3><input class="search" id="searchUser" placeholder="ابحث بالاسم او رقم الموبايل..." oninput="renderUsers()"><div id="listUsers"></div></div></div>
+<button class="btnRed" onclick="logoutAdmin()">تسجيل خروج</button>
+</div>
+</div>
+<div class="popOverlay" id="popOverlay"><div class="popBox" id="popBox">
+<div class="popIcon ok" id="popIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+<h3 id="popTitle">تم بنجاح</h3>
+<p id="popMsg">تم تنفيذ الطلب</p>
+<button class="popBtn" onclick="closePop()">تم</button>
+</div></div>
+<div class="popOverlay" id="confirmOverlay"><div class="popBox" id="confirmBox">
+<h3 id="confirmTitle">متأكد؟</h3>
+<p id="confirmMsg">متأكد من تنفيذ الطلب ده؟</p>
+<div class="confirmRow" id="confirmRow">
+<button class="yesBtn" id="confirmYes" onclick="doConfirmYes()">ايوه، أكّد</button>
+<button class="noBtn" onclick="closeConfirm()">إلغاء</button>
+</div>
+</div></div>
+<script>
+if(location.protocol!=='https:' && location.hostname!=='localhost' && location.hostname!=='127.0.0.1'){location.replace('https://'+location.host+location.pathname+location.search);}
+let popAfter=null, confirmCb=null;
+function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function showPop(type,title,msg,after){
+  let ov=document.getElementById('popOverlay');
+  let icon=document.getElementById('popIcon');
+  popAfter=after||null;
+  icon.className='popIcon '+(type==='ok'?'ok':'err');
+  icon.innerHTML = type==='ok' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+  document.getElementById('popTitle').innerText=title;
+  document.getElementById('popMsg').innerText=msg;
+  ov.classList.add('show');
+}
+function closePop(){
+  document.getElementById('popOverlay').classList.remove('show');
+  if(popAfter){ let f=popAfter; popAfter=null; f(); }
+}
+function showConfirm(title,msg,cb,isDanger){
+  confirmCb=cb||null;
+  document.getElementById('confirmTitle').innerText=title;
+  document.getElementById('confirmMsg').innerText=msg;
+  document.getElementById('confirmRow').classList.toggle('danger', !!isDanger);
+  document.getElementById('confirmOverlay').classList.add('show');
+}
+function closeConfirm(){ document.getElementById('confirmOverlay').classList.remove('show'); confirmCb=null; }
+function doConfirmYes(){
+  document.getElementById('confirmOverlay').classList.remove('show');
+  let f=confirmCb; confirmCb=null; if(f) f();
+}
+const SB_URL="https://pmclqzwwbednvytijrsh.supabase.co";
+const SB_KEY="sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
+const SITE = "https://hamada-riyad.xyz/";
+function getToken(){ return sessionStorage.getItem('sb_token') || ''; }
+function authHeaders(){ let t=getToken(); return {apikey:SB_KEY, Authorization:'Bearer '+(t||SB_KEY), 'Content-Type':'application/json'}; }
+async function sendWhatsApp(to, body){
+  try{ window.open('https://wa.me/'+String(to).replace(/[^0-9]/g,'')+'?text='+encodeURIComponent(body),'_blank'); }catch(e){}
+}
+async function callRpc(name, body){
+  body = body || {};
+  let r=await fetch(SB_URL+"/rest/v1/rpc/"+name,{method:"POST",headers:authHeaders(),body:JSON.stringify(body)});
+  if(!r.ok) throw new Error(await r.text());
+  return r.json().catch(()=>null);
+}
+async function checkAdmin(){
+ if(sessionStorage.getItem('isLogged')!=='1'||!getToken()){ location.href='home.html'; return; }
+ try{
+  let p=null;
+  try{ p=await callRpc('get_my_profile_secure',{}); }catch(e){}
+  if(!p||p.is_admin!==true){
+   const tok=getToken();
+   const ur=await fetch(SB_URL+'/auth/v1/user',{headers:{apikey:SB_KEY,Authorization:'Bearer '+tok}});
+   const u=await ur.json();
+   const uid=u&&u.id?u.id:'';
+   if(uid){
+    const r=await fetch(SB_URL+'/rest/v1/profiles?select=*&id=eq.'+uid,{headers:{apikey:SB_KEY,Authorization:'Bearer '+tok}});
+    const d=await r.json(); p=d[0]||null;
+   }
+  }
+  if(!p||p.is_admin!==true){ location.href='home.html'; return; }
+ }catch(e){ location.href='home.html'; return; }
+}
+async function logoutAdmin(){ let t=getToken(); if(t){ try{ await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}); }catch(e){} } sessionStorage.clear(); location.href='index.html'}
+function goMenu(){
+  document.getElementById('menu').classList.remove('hidden');
+  document.getElementById('pages').classList.add('hidden');
+  ['boxCharge','boxActivate','boxWithdraw','boxUsers'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+}
+function showTab(t){
+  document.getElementById('menu').classList.add('hidden');
+  document.getElementById('pages').classList.remove('hidden');
+  let map={charge:'boxCharge',activate:'boxActivate',withdraw:'boxWithdraw',users:'boxUsers'};
+  ['boxCharge','boxActivate','boxWithdraw','boxUsers'].forEach(id=>document.getElementById(id).classList.toggle('hidden', id!==map[t]));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+let depositsList=[], ordersList=[], withdrawalsList=[], usersList=[];
+async function loadAll(){
+  try{ depositsList=await callRpc('list_deposits',{}); if(!Array.isArray(depositsList)) depositsList=[]; }catch(e){ depositsList=[]; }
+  try{ ordersList=await callRpc('list_orders',{}); if(!Array.isArray(ordersList)) ordersList=[]; }catch(e){ ordersList=[]; }
+  try{ withdrawalsList=await callRpc('list_withdrawals',{}); if(!Array.isArray(withdrawalsList)) withdrawalsList=[]; }catch(e){ withdrawalsList=[]; }
+  await loadUsers();
+  renderCharge(); renderActive(); renderWithdraw(); renderUsers();
+}
+async function loadUsers(){
+  try{
+    let d=await callRpc('list_users',{});
+    if(Array.isArray(d)){ usersList=d; return; }
+  }catch(e){}
+  usersList=[];
+}
+function renderUsers(){
+  let q=(document.getElementById('searchUser').value||'').trim();
+  let list=(usersList||[]).filter(u=>{ if(!q) return true; return (u.name||'').includes(q) || (u.phone||'').includes(q); });
+  document.getElementById('countUsers').innerText=list.length;
+  document.getElementById('cUsers').innerText='('+ (usersList||[]).length +')';
+  if(!list.length){ document.getElementById('listUsers').innerHTML='<p style="text-align:center;color:#8899b0;padding:20px">لسه مفيش مستخدمين</p>'; return; }
+  document.getElementById('listUsers').innerHTML=list.map(u=>{ return '<div class="req"><b>'+esc(u.name||'بدون اسم')+'</b><p>'+esc(u.phone||'')+'<br>'+esc(u.gov||' - ')+'<br>الرصيد: <span class="userBal">'+esc(u.balance||0)+' جنيه</span><br>'+(u.created_at?esc(new Date(u.created_at).toLocaleString('ar-EG')):'')+'</p><button class="waBtn" onclick="chatUser(\''+esc(u.phone)+'\')">كلم العميل واتساب</button></div>'; }).join('');
+}
+async function chatUser(phone){ await sendWhatsApp(phone,'اهلا بيك في موقعنا، '); }
+function renderCharge(){
+  let charge=depositsList||[];
+  document.getElementById('countCharge').innerText=charge.length;
+  document.getElementById('cCharge').innerText='('+charge.length+')';
+  if(!charge.length){ document.getElementById('listCharge').innerHTML='<p style="text-align:center;color:#8899b0;padding:20px">لسه مفيش طلبات شحن</p>'; return; }
+  document.getElementById('listCharge').innerHTML=charge.map(d=>{
+    let badge=d.status==='approved'?'<span class="badge done">تم التأكيد</span>':d.status==='rejected'?'<span class="badge no">مرفوض</span>':'<span class="badge wait">معلق - مستنيك</span>';
+    let shot=esc(d.shot_url||'');
+    let shotHtml=shot?'<img class="shotImg" src="'+shot+'">':'';
+    let btns=d.status==='pending'?'<div class="row"><button class="btnGreen" onclick="approveDeposit(\''+esc(d.id)+'\')">تأكيد</button><button class="btnRed" onclick="rejectDeposit(\''+esc(d.id)+'\')">رفض</button></div><button class="waBtn" onclick="chatDeposit(\''+esc(d.id)+'\')">كلم العميل واتساب</button>':'';
+    let methodName=d.method==='vodafone_cash'?'فودافون كاش':d.method==='etisalat_cash'?'اتصالات كاش':d.method==='instapay'?'انستا باي':esc(d.method);
+    return '<div class="req"><b>شحن رصيد - '+esc(d.amount)+' جنيه</b> '+badge+'<p>رقم العميل: '+esc(d.user_phone)+'<br>طريقة الدفع: '+methodName+'<br>رقم اللي حوّل منه: '+esc(d.from_phone||'')+'<br>'+esc(new Date(d.created_at).toLocaleString('ar-EG'))+'</p>'+shotHtml+btns+'<button class="delBtn" onclick="deleteItem(\'deposits\',\''+esc(d.id)+'\')">حذف الطلب</button></div>';
+  }).join('');
+}
+function renderActive(){
+  let list=ordersList||[];
+  document.getElementById('countActive').innerText=list.length;
+  document.getElementById('cActive').innerText='('+list.length+')';
+  if(!list.length){ document.getElementById('listActive').innerHTML='<p style="text-align:center;color:#8899b0;padding:20px">لسه مفيش طلبات تفعيل</p>'; return; }
+  document.getElementById('listActive').innerHTML=list.map(r=>{
+    let badge=r.status==='approved'?'<span class="badge done">تم التأكيد</span>':r.status==='rejected'?'<span class="badge no">مرفوض</span>':'<span class="badge wait">معلق - مستنيك</span>';
+    let btns=r.status==='pending'?'<div class="row"><button class="btnGreen" onclick="approveReq(\''+esc(r.id)+'\')">تأكيد</button><button class="btnRed" onclick="rejectReq(\''+esc(r.id)+'\')">رفض</button></div><button class="waBtn" onclick="chatReq(\''+esc(r.id)+'\')">كلم العميل واتساب</button>':'';
+    return '<div class="req"><b>تفعيل - '+esc(r.price||r.amount||'')+' جنيه</b> '+badge+'<p>'+esc(r.customer_name||r.user_name||'عميل')+'<br>رقم العميل: '+esc(r.phone||r.user_phone||'')+'<br>الباقة: '+esc(r.product||r.package_name||'')+'<br>'+esc(new Date(r.created_at).toLocaleString('ar-EG'))+'</p>'+btns+'<button class="delBtn" onclick="deleteItem(\'orders\',\''+esc(r.id)+'\')">حذف الطلب</button></div>';
+  }).join('');
+}
+function renderWithdraw(){
+  let list=withdrawalsList||[];
+  document.getElementById('countWithdraw').innerText=list.length;
+  document.getElementById('cWithdraw').innerText='('+list.length+')';
+  if(!list.length){ document.getElementById('listWithdraw').innerHTML='<p style="text-align:center;color:#8899b0;padding:20px">لسه مفيش طلبات سحب</p>'; return; }
+  document.getElementById('listWithdraw').innerHTML=list.map(w=>{
+    let badge=w.status==='approved'?'<span class="badge done">تم التأكيد</span>':w.status==='rejected'?'<span class="badge no">مرفوض</span>':'<span class="badge wait">معلق - مستنيك</span>';
+    let btns=w.status==='pending'?'<div class="row"><button class="btnGreen" onclick="approveWithdraw(\''+esc(w.id)+'\')">تأكيد</button><button class="btnRed" onclick="rejectWithdraw(\''+esc(w.id)+'\')">رفض</button></div><button class="waBtn" onclick="chatWithdraw(\''+esc(w.id)+'\')">كلم العميل واتساب</button>':'';
+    return '<div class="req"><b>سحب - '+esc(w.amount)+' جنيه</b> '+badge+'<p>رقم العميل: '+esc(w.user_phone)+'<br>المحفظة: '+esc(w.wallet||'')+'<br>الرسوم: '+esc(w.fee||0)+' ج - الصافي: '+esc(w.net||w.amount)+' ج<br>'+esc(new Date(w.created_at).toLocaleString('ar-EG'))+'</p>'+btns+'<button class="delBtn" onclick="deleteItem(\'withdrawals\',\''+esc(w.id)+'\')">حذف الطلب</button></div>';
+  }).join('');
+}
+async function deleteItem(table,id){
+  showConfirm('حذف الطلب؟','متأكد تحذف الطلب ده نهائي؟ مش هينفع يرجع.',async()=>{
+    try{
+      let fn=table==='deposits'?'delete_deposit':table==='orders'?'delete_order':'delete_withdrawal';
+      await callRpc(fn,{p_id:id});
+      showPop('ok','تم الحذف','تم حذف الطلب بنجاح',()=>loadAll());
+    }catch(e){ showPop('err','خطأ','حصل خطأ في الحذف، حاول تاني'); }
+  },true);
+}
+async function approveDeposit(id){
+  showConfirm('تأكيد الشحن؟','تأكيد الشحن ده؟ الرصيد هيزيد اوتوماتيك للعميل.',async()=>{
+    try{
+      let txt=await callRpc('approve_deposit',{p_id:id});
+      if(txt==='already_processed'){ showPop('err','اتأكد قبل كده','الطلب ده اتأكد قبل كده',()=>loadAll()); return; }
+      let d=depositsList.find(x=>x.id==id);
+      if(d) await sendWhatsApp(d.user_phone,'تم تأكيد طلب الإيداع وتم اضافه الرصيد في حسابك بنجاح '+d.amount+' جنية\nشكرا لصبرك.\n\n'+SITE);
+      showPop('ok','تم التأكيد','تم التأكيد والرصيد اتضاف بنجاح',()=>loadAll());
+    }catch(e){ showPop('err','خطأ','حصل خطأ في التأكيد: '+e.message); }
+  });
+}
+async function rejectDeposit(id){
+  showConfirm('رفض الطلب؟','متأكد ترفض طلب الشحن ده؟',async()=>{
+    try{
+      await callRpc('reject_deposit',{p_id:id});
+      let d=depositsList.find(x=>x.id==id);
+      if(d) await sendWhatsApp(d.user_phone,'للأسف تم رفض طلب الشحن\nالمبلغ: '+d.amount+' جنيه\nيرجي التواصل مع الادمن\n\n'+SITE);
+      showPop('err','تم الرفض','تم رفض طلب الشحن',()=>loadAll());
+    }catch(e){ showPop('err','خطأ','حصل خطأ في الرفض'); }
+  },true);
+}
+async function chatDeposit(id){ let d=depositsList.find(x=>x.id==id); if(!d)return; await sendWhatsApp(d.user_phone,'اهلا بيك، بخصوص طلب شحن '+d.amount+' جنيه، '); }
+async function approveReq(id){
+  showConfirm('تأكيد التفعيل؟','تأكيد تفعيل الباقة دي؟',async()=>{
+    try{
+      await callRpc('approve_order',{p_id:id});
+      let o=ordersList.find(x=>x.id==id);
+      if(o) await sendWhatsApp(o.phone||o.user_phone,'تم تأكيد تفعيل الباقة\nالباقة: '+((o.product||o.package_name)||'')+'\nالمبلغ: '+(o.price||o.amount)+' جنيه\n\n'+SITE);
+      showPop('ok','تم التأكيد','تم تأكيد تفعيل الباقة بنجاح',()=>loadAll());
+    }catch(e){ showPop('err','خطأ','حصل خطأ في التأكيد'); }
+  });
+}
+async function rejectReq(id){
+  showConfirm('رفض الطلب؟','متأكد ترفض طلب التفعيل ده؟',async()=>{
+    try{
+      await callRpc('reject_order',{p_id:id});
+      let o=ordersList.find(x=>x.id==id);
+      if(o) await sendWhatsApp(o.phone||o.user_phone,'للأسف تم رفض طلب تفعيل الباقة\nالباقة: '+((o.product||o.package_name)||'')+'\nالمبلغ: '+(o.price||o.amount)+' جنيه\n\n'+SITE);
+      showPop('err','تم الرفض','تم رفض طلب التفعيل',()=>loadAll());
+    }catch(e){ showPop('err','خطأ','حصل خطأ في الرفض'); }
+  },true);
+}
+async function chatReq(id){let o=ordersList.find(x=>x.id==id);if(!o)return;await sendWhatsApp(o.phone||o.user_phone,'اهلا بيك، بخصوص طلبك '+(o.price||o.amount)+' جنيه، ')}
+async function approveWithdraw(id){
+  showConfirm('تأكيد السحب؟','تأكيد السحب ده؟',async()=>{
+    try{
+      let txt=await callRpc('approve_withdrawal',{p_id:id});
+      if(txt==='already_processed'){ showPop('err','اتأكد قبل كده','الطلب ده اتأكد قبل كده',()=>loadAll()); return; }
+      if(txt==='insufficient'){ showPop('err','رصيد غير كافي','رصيد العميل مش كافي للسحب'); return; }
+      let w=withdrawalsList.find(x=>x.id==id);
+      if(w) await sendWhatsApp(w.user_phone,'تم تأكيد طلب السحب وتم ارسال '+w.amount+' جنية الي الرقم '+w.wallet+'\nشكرا لصبرك.\n\n'+SITE);
+      showPop('ok','تم التأكيد','تم التأكيد بنجاح',()=>loadAll());
+    }catch(e){ showPop('err','خطأ','حصل خطأ في التأكيد: '+e.message); }
+  });
+}
+async function rejectWithdraw(id){
+  showConfirm('رفض السحب؟','متأكد ترفض طلب السحب ده؟ الرصيد هيرجع للعميل.',async()=>{
+    try{
+      await callRpc('reject_withdrawal',{p_id:id});
+      let w=withdrawalsList.find(x=>x.id==id);
+      if(w) await sendWhatsApp(w.user_phone,'للأسف تم رفض طلب السحب\nالمبلغ: '+w.amount+' جنيه\nتم ارجاع الرصيد لحسابك\n\n'+SITE);
+      showPop('err','تم الرفض','تم رفض طلب السحب ورجع الرصيد',()=>loadAll());
+    }catch(e){ showPop('err','خطأ','حصل خطأ في الرفض'); }
+  },true);
+}
+async function chatWithdraw(id){ let w=withdrawalsList.find(x=>x.id==id); if(!w)return; await sendWhatsApp(w.user_phone,'اهلا بيك، بخصوص طلب سحب '+w.amount+' جنيه، '); }
+checkAdmin();
+</script></body></html>

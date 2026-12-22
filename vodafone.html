@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#101827"><title>باقات فودافون</title><style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{min-height:100vh;padding:12px 14px 130px;background:radial-gradient(circle at 15% 15%,#263752 0,transparent 34%),radial-gradient(circle at 90% 85%,#263044 0,transparent 30%),linear-gradient(135deg,#0b1220,#142137 55%,#0c1524);color:#f7f3e9}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 2px 12px;max-width:420px;margin:0 auto}
+.top .phone{background:rgba(255,255,255,.06);border:1px solid rgba(216,181,109,.25);border-radius:20px;padding:7px 12px;font-weight:800;font-size:14px;display:flex;gap:6px;align-items:center;direction:ltr;color:#f0d69a}
+.top .brand{text-align:left;font-weight:800;font-size:13px;line-height:1.3;color:#fff}.top .brand small{color:#8899b0;font-size:11px}
+.back{max-width:420px;margin:0 auto;padding:0 4px;color:#aab4c3;font-size:13px;cursor:pointer}
+.list{max-width:420px;margin:14px auto;padding:0 4px;text-align:center}
+.list img{width:100%;border-radius:16px;border:1px solid rgba(216,181,109,.25)}
+.list p{color:#8899b0;margin-top:10px}
+.nav{position:fixed;bottom:14px;left:12px;right:12px;background:#1a2a44;border:1px solid rgba(216,181,109,.25);border-radius:28px;display:flex;justify-content:space-between;align-items:center;padding:8px;max-width:420px;margin:0 auto;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:50}
+.nav button,.nav a{flex:1;border:none;background:transparent;text-decoration:none;cursor:pointer;text-align:center;padding:8px 2px;border-radius:20px;color:#8899b0;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.nav .active{background:rgba(216,181,109,.15);color:#f0d69a}
+.notifDot{position:absolute;top:2px;left:50%;margin-left:2px;min-width:19px;height:19px;padding:0 5px;background:#dc2626;color:#fff;border-radius:20px;border:2px solid #1a2a44;display:none;align-items:center;justify-content:center;font-size:11px;font-weight:900;line-height:1}
+</style></head><body>
+<script>if(location.protocol==='http:'){location.replace('https://'+location.host+location.pathname+location.search);} if(sessionStorage.getItem('isLogged')!=='1'){location.href='index.html'}</script>
+<div class="top"><div class="phone">👤 <span id="phoneTxt">-</span></div><div class="brand">⚡ خدماتك<br><small>بسهولة</small></div></div>
+<div class="back" onclick="location.href='home.html'">‹ رجوع للرئيسية</div>
+<div class="list"><img src="vodafone-soon.jpg"><p>قريباً باقات فودافون</p></div>
+<div class="nav">
+<a href="home.html">🏠<span>الرئيسية</span></a>
+<a href="notifications.html"><span class="notifDot" id="notifDot"></span>🔔<span>الإشعارات</span></a>
+<a href="account.html">👤<span>صفحتي</span></a>
+<button onclick="doLogout()" style="color:#fca5a5">↩️<span>خروج</span></button>
+</div>
+<script>
+const SB_URL="https://pmclqzwwbednvytijrsh.supabase.co";
+const SB_KEY="sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
+function getToken(){ return sessionStorage.getItem('sb_token') || ''; }
+function authHeaders(){ let t=getToken(); return {apikey:SB_KEY, Authorization:'Bearer '+(t||SB_KEY), 'Content-Type':'application/json'}; }
+async function doLogout(){ let t=getToken(); if(t){ try{ await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}); }catch(e){} } sessionStorage.clear();localStorage.removeItem('clientPhone');localStorage.removeItem('clientName');localStorage.removeItem('userPhone');localStorage.removeItem('userName');localStorage.removeItem('clientGov');location.href='index.html'}
+document.getElementById('phoneTxt').innerText=sessionStorage.getItem('clientPhone')||localStorage.getItem('clientPhone')||'-';
+async function checkNotifDot(){
+  try{
+    let r=await fetch(SB_URL+"/rest/v1/rpc/get_unread_count_secure",{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
+    let c=await r.json();
+    let dot=document.getElementById('notifDot');
+    if(!dot) return;
+    c=typeof c==='number'?c:0;
+    if(c>0){ dot.style.display='flex'; dot.innerText = c>99 ? '99+' : String(c); }
+    else { dot.style.display='none'; }
+  }catch(e){}
+}
+checkNotifDot();
+setInterval(checkNotifDot, 30000);
+</script></body></html>

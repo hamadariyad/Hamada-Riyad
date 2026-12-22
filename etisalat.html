@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#101827"><title>باقات اتصالات</title><style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{min-height:100vh;padding:12px 14px 150px;background:radial-gradient(circle at 15% 15%,#263752 0,transparent 34%),radial-gradient(circle at 90% 85%,#263044 0,transparent 30%),linear-gradient(135deg,#0b1220,#142137 55%,#0c1524);color:#f7f3e9}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 2px 12px;max-width:420px;margin:0 auto}
+.top .phone{background:rgba(255,255,255,.06);border:1px solid rgba(216,181,109,.25);border-radius:20px;padding:7px 12px;font-weight:800;font-size:14px;display:flex;gap:6px;align-items:center;direction:ltr;color:#f0d69a}
+.top .phone svg{width:16px;height:16px}
+.top .brand{text-align:left;font-weight:800;font-size:13px;line-height:1.3;color:#fff;display:flex;align-items:center;gap:6px}.top .brand svg{width:18px;height:18px;color:#f0d69a}.top .brand small{color:#8899b0;font-size:11px}
+.back{max-width:420px;margin:0 auto;padding:0 4px;color:#aab4c3;font-size:13px;cursor:pointer}
+.list{max-width:420px;margin:14px auto;padding:0 4px;display:flex;flex-direction:column;gap:14px}
+.card{background:linear-gradient(160deg,rgba(30,44,65,.97),rgba(15,25,40,.98));border:1px solid rgba(216,181,109,.25);border-radius:20px;overflow:hidden}
+.cardTop{background:linear-gradient(160deg,#1d2b41,#111c2d);color:#fff;padding:18px;text-align:center;border-bottom:1px solid rgba(216,181,109,.15)}
+.cardTop .gb{font-size:38px;font-weight:800;direction:ltr;color:#fff}.cardTop .gb span{font-size:18px;color:#f0d69a}
+.cardTop .mins{font-size:14px;color:#aab4c3;margin-top:4px}
+.cardBody{padding:16px}
+.cardBody .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;color:#aab4c3}
+.cardBody .row b{color:#f0d69a}
+.cardBody .price{font-size:22px;font-weight:800;color:#fff;direction:ltr}.cardBody .price small{font-size:13px;color:#8899b0;font-weight:400}
+.cardBody button{width:100%;background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border:none;padding:13px;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer}
+.nav{position:fixed;bottom:34px;left:12px;right:12px;background:#0e1c33;border:1px solid rgba(216,181,109,.65);border-radius:28px;display:flex;justify-content:space-between;align-items:center;padding:6px;max-width:420px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:9999}
+.nav a{flex:1;border:none;background:transparent;text-decoration:none;cursor:pointer;text-align:center;padding:9px 2px;border-radius:20px;color:#c0c9d5;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.nav a svg{width:22px;height:22px}
+.nav .active{background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235}
+.notifDot{position:absolute;top:1px;left:50%;margin-left:2px;min-width:19px;height:19px;padding:0 5px;background:#dc2626;color:#fff;border-radius:20px;border:2px solid #0e1c33;display:none;align-items:center;justify-content:center;font-size:11px;font-weight:900;line-height:1}
+.brandFooter{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:11px;font-weight:700;color:#8899b0;z-index:9998;pointer-events:none}
+.brandFooter b{color:#f0d69a}
+</style></head><body>
+<script>if(location.protocol==='http:'){location.replace('https://'+location.host+location.pathname+location.search);} if(sessionStorage.getItem('isLogged')!=='1' || !sessionStorage.getItem('sb_token')){location.href='index.html'} if(sessionStorage.getItem('etisalat_terms_ok')!=='1'){location.href='etisalat-terms.html'}</script>
+<div class="top"><div class="phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> <span id="phoneTxt">-</span></div><div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>خدماتك<br><small>بسهولة</small></span></div></div>
+<div class="back" onclick="location.href='home.html'">‹ رجوع للرئيسية</div>
+<div class="list">
+<div class="card"><div class="cardTop"><div class="gb">15 <span>جيجا</span></div><div class="mins">+ 1500 دقيقة</div></div><div class="cardBody"><div class="row"><span>التفعيل القادم</span><b class="act">يوم 1 من الشهر الجاي</b></div><div class="row"><span>السعر</span><span class="price">290 <small>جنيه</small></span></div><button onclick="orderPkg('باقة 15 جيجا + 1500 دقيقة')">شراء الآن</button></div></div>
+<div class="card"><div class="cardTop"><div class="gb">20 <span>جيجا</span></div><div class="mins">+ 1500 دقيقة</div></div><div class="cardBody"><div class="row"><span>التفعيل القادم</span><b class="act">يوم 1 من الشهر الجاي</b></div><div class="row"><span>السعر</span><span class="price">340 <small>جنيه</small></span></div><button onclick="orderPkg('باقة 20 جيجا + 1500 دقيقة')">شراء الآن</button></div></div>
+</div>
+<div class="nav">
+<a href="home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>الرئيسية</span></a>
+<a href="services.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>الخدمات</span></a>
+<a href="notifications.html"><span class="notifDot" id="notifDot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>الاشعارات</span></a>
+<a href="account.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>صفحتي</span></a>
+</div>
+<div class="brandFooter"><b>Hamada Riyad</b> ©2027</div>
+<script>
+const SB_URL="https://pmclqzwwbednvytijrsh.supabase.co";
+const SB_KEY="sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
+function getToken(){ return sessionStorage.getItem('sb_token') || ''; }
+function authHeaders(){ let t=getToken(); return {apikey:SB_KEY, Authorization:'Bearer '+(t||SB_KEY), 'Content-Type':'application/json'}; }
+async function loadPhone(){
+  try{
+    let r=await fetch(SB_URL+'/rest/v1/rpc/get_my_profile_secure',{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
+    let p=await r.json();
+    if(p && p.phone) document.getElementById('phoneTxt').innerText=p.phone;
+  }catch(e){}
+}
+loadPhone();
+function getNextActivation(){let d=new Date().getDate();if(d>=1&&d<=13)return 'يوم 15';if(d>=14&&d<=15)return 'اليوم - يوم 15';return 'يوم 1 من الشهر الجاي';}
+let act=getNextActivation();
+document.querySelectorAll('.act').forEach(e=>e.innerText=act);
+function orderPkg(name){ location.href='subscribe.html?pkg='+encodeURIComponent(name); }
+async function checkNotifDot(){
+  try{
+    let r=await fetch(SB_URL+"/rest/v1/rpc/get_unread_count_secure",{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
+    let c=await r.json();
+    let dot=document.getElementById('notifDot');
+    if(!dot) return;
+    c=typeof c==='number'?c:0;
+    if(c>0){ dot.style.display='flex'; dot.innerText = c>99 ? '99+' : String(c); }
+    else { dot.style.display='none'; }
+  }catch(e){}
+}
+checkNotifDot();
+setInterval(checkNotifDot, 30000);
+</script></body></html>

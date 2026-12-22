@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#101827"><title>إنشاء حساب جديد</title><style>
+:root{--navy:#101827;--gold:#d8b56d;--gold2:#f0d69a;--text:#f7f3e9;--muted:#aab4c3;--line:rgba(216,181,109,.25)}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{min-height:100vh;padding:22px 14px 30px;background:radial-gradient(circle at 15% 15%,#263752 0,transparent 34%),radial-gradient(circle at 90% 85%,#263044 0,transparent 30%),linear-gradient(135deg,#0b1220,#142137 55%,#0c1524);color:var(--text)}
+.top{text-align:center;margin:8px 0 18px}
+.top .ic{width:66px;height:66px;border:1px solid rgba(240,214,154,.55);border-radius:21px;background:linear-gradient(145deg,#e5c783,#b68b42);color:#182235;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.top .ic svg{width:30px;height:30px}
+.top h1{font-size:22px;color:#fff}
+.top p{color:var(--muted);font-size:13px;margin-top:4px}
+.card{max-width:420px;margin:0 auto;background:linear-gradient(160deg,rgba(30,44,65,.97),rgba(15,25,40,.98));border:1px solid var(--line);border-radius:26px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.38)}
+.date{background:rgba(216,181,109,.12);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#c0c9d5}
+.date b{color:var(--gold2)}
+.date .lock{display:flex;align-items:center;gap:5px}
+.date .lock svg{width:14px;height:14px;color:var(--gold2)}
+.steps{display:flex;justify-content:space-between;align-items:center;margin:18px 10px 6px;position:relative}
+.steps::before{content:'';position:absolute;top:18px;right:15%;left:15%;height:2px;background:rgba(255,255,255,.1);z-index:0}
+.step{position:relative;z-index:1;text-align:center;flex:1}
+.step .num{width:36px;height:36px;border-radius:50%;background:#1a2a44;color:#8899b0;display:flex;align-items:center;justify-content:center;margin:auto;font-weight:900;border:2px solid #0d1727}
+.step.active .num{background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235}
+.step.done .num{background:#22c55e;color:#fff}
+.step span{display:block;font-size:12px;margin-top:6px;color:#8899b0}
+.step.active span{color:var(--gold2);font-weight:bold}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px;color:#e8dfce}
+input,select{width:100%;padding:13px 12px;border:1px solid rgba(210,220,235,.16);background:#0d1727;border-radius:13px;font-size:15px;outline:none;text-align:right;color:#fff}
+input::placeholder{color:#77869a}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,181,109,.12)}
+select option{background:#17243a}
+.hint{font-size:11px;color:#8899b0;margin-top:5px}
+.btn{width:100%;background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border:none;padding:14px;border-radius:13px;font-size:16px;font-weight:800;margin-top:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:disabled{opacity:.6}
+.btn svg{width:18px;height:18px}
+.btn2{background:linear-gradient(110deg,#22c55e,#4ade80);color:#06281a}
+.info{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);border-radius:12px;padding:11px;font-size:13px;color:#a7f3d0;margin-top:14px;display:flex;align-items:center;gap:8px}
+.info svg{width:18px;height:18px;flex-shrink:0}
+.codeBox{display:flex;gap:6px;direction:ltr;justify-content:center;margin:12px 0}
+.codeBox input{width:44px;height:52px;text-align:center;font-size:20px;font-weight:900;padding:0}
+.small{font-size:12px;color:#8899b0;text-align:center;margin-top:8px}
+.small b{color:var(--gold2);cursor:pointer}
+.link{text-align:center;margin-top:14px;font-size:13px;color:#8899b0}
+.link a{color:var(--gold2);font-weight:bold;text-decoration:none}
+.hidden{display:none}
+.errBox{display:none;background:rgba(220,38,38,.15);border:1px solid rgba(220,38,38,.4);border-radius:16px;padding:14px 12px;margin:14px 0 4px;align-items:center;gap:10px;color:#fca5a5;font-size:14px;font-weight:700;line-height:1.6;text-align:right}
+.errBox .ic{width:26px;height:26px;min-width:26px;background:#dc2626;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900}
+.errBox a{color:#fca5a5;text-decoration:underline}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{width:18px;height:18px;border:2px solid #172235;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+.overlay{position:fixed;inset:0;background:rgba(3,8,16,.78);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:20px;z-index:99}
+.overlay.show{display:flex}
+.popup{background:linear-gradient(160deg,#1d2b41,#111c2d);border:1px solid var(--line);width:100%;max-width:340px;border-radius:22px;padding:28px 20px;text-align:center;animation:pop .4s}
+.popup .c{width:76px;height:76px;border-radius:50%;background:rgba(34,197,94,.12);border:3px solid #22c55e;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;color:#22c55e}
+.popup .c svg{width:40px;height:40px}
+.popup h2{font-size:20px;margin-bottom:6px;color:#fff}
+.popup p{color:#aab4c3;font-size:13px}
+.popup button{margin-top:18px;background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border:none;padding:12px 30px;border-radius:10px;font-weight:800;font-size:15px}
+/* X متحركة + صح متحركة */
+.result-icon{width:76px;height:76px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center}
+.result-icon.error{border:3px solid #e58a8a;color:#e58a8a;animation:shakeX .5s ease}
+.result-icon.success{border:3px solid #22c55e;color:#22c55e;animation:popCheck .6s ease}
+.result-icon svg{width:45px;height:45px}
+.result-icon path,.result-icon line{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.result-icon.error svg{animation:rotateX .5s ease}
+.result-icon.success svg{animation:drawCheck .6s ease}
+@keyframes shakeX{0%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}100%{transform:translateX(0)}}
+@keyframes rotateX{0%{transform:rotate(0deg) scale(.5);opacity:0}100%{transform:rotate(90deg) scale(1);opacity:1}}
+@keyframes popCheck{0%{transform:scale(.4)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes drawCheck{0%{stroke-dashoffset:60;transform:scale(.6);opacity:0}100%{stroke-dashoffset:0;transform:scale(1);opacity:1}}
+.modal-layer{position:fixed;inset:0;background:rgba(3,8,16,.78);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:999;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+.modal-layer.show{opacity:1;visibility:visible}
+.modal-layer .modal{width:100%;max-width:340px;background:linear-gradient(160deg,#1d2b41,#111c2d);border:1px solid var(--line);border-radius:20px;padding:28px 22px 22px;text-align:center}
+.modal-layer .modal h3{font-size:23px;color:#fff;margin-bottom:10px}
+.modal-layer .modal p{font-size:14px;color:#c0c9d5;line-height:1.8;margin-bottom:22px}
+.modal-layer .modal button{background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border:0;border-radius:10px;padding:10px 30px;font-size:15px;font-weight:800;cursor:pointer}
+</style></head><body>
+<div class="top"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></div><h1>إنشاء حساب جديد</h1><p>سجل الآن للاستمتاع بخدماتنا</p></div>
+<div class="card">
+<div class="date"><span id="dateNow"></span><span class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> بياناتك محمية</span></div>
+<div class="steps">
+<div class="step active" id="s1"><div class="num">1</div><span>رقم الهاتف</span></div>
+<div class="step" id="s2"><div class="num">2</div><span>التحقق</span></div>
+<div class="step" id="s3"><div class="num">3</div><span>البيانات</span></div>
+</div>
+<div id="step1">
+<div class="errBox" id="phoneError"><span class="ic">!</span><span>هذا الرقم مسجل بالفعل. يرجى <a href="index.html">تسجيل الدخول</a>.</span></div>
+<label>رقم الواتساب *</label>
+<input id="phone" type="tel" maxlength="11" placeholder="01XXXXXXXXX" inputmode="numeric" autocomplete="tel">
+<div class="hint">سيتم إرسال كود التحقق عبر واتساب</div>
+<button class="btn" id="sendBtn" onclick="sendCode()"><span id="sendTxt">إرسال كود التحقق</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+</div>
+<div id="step2" class="hidden">
+<div class="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> تم إرسال كود التحقق إلى واتساب، إذا لم تستلمه، تأكد أن رقمك عليه واتساب.</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><b id="phoneShow" dir="ltr"></b><span style="color:var(--gold2);font-size:13px;cursor:pointer" onclick="backTo1()">تغيير</span></div>
+<label>أدخل كود التحقق</label>
+<div class="codeBox">
+<input maxlength="1" class="otp" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code">
+<input maxlength="1" class="otp" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code">
+<input maxlength="1" class="otp" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code">
+<input maxlength="1" class="otp" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code">
+<input maxlength="1" class="otp" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code">
+<input maxlength="1" class="otp" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code">
+</div>
+<button class="btn" onclick="verifyCode()">التحقق من الكود <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+<div class="small">لم يصلك الكود؟ <b onclick="resendCode()">إعادة الإرسال</b> (<span id="timer">120</span>)</div>
+</div>
+<div id="step3" class="hidden">
+<div class="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> تم التحقق بنجاح، أكمل بياناتك.</div>
+<label>الاسم الأول *</label><input id="fName" placeholder="ادخل اسمك الأول">
+<label>اسم العائلة *</label><input id="lName" placeholder="ادخل اسم العائلة">
+<label>كلمة المرور *</label><input id="pass" type="password" placeholder="6 أحرف على الأقل" autocomplete="new-password">
+<label>المحافظة *</label>
+<select id="gov"><option value="">اختر محافظتك</option><option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>الدقهلية</option><option>البحر الأحمر</option><option>البحيرة</option><option>الفيوم</option><option>الغربية</option><option>الإسماعيلية</option><option>المنوفية</option><option>المنيا</option><option>القليوبية</option><option>الوادي الجديد</option><option>السويس</option><option>أسوان</option><option>أسيوط</option><option>بني سويف</option><option>بورسعيد</option><option>دمياط</option><option>الشرقية</option><option>جنوب سيناء</option><option>كفر الشيخ</option><option>مطروح</option><option>الأقصر</option><option>قنا</option><option>شمال سيناء</option><option>سوهاج</option></select>
+<div class="hint">اختر المحافظة اللي انت فيها</div>
+<button class="btn btn2" onclick="finish()">إنشاء الحساب <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></button>
+</div>
+<div class="link">لديك حساب بالفعل؟ <a href="index.html">تسجيل الدخول</a></div>
+</div>
+<div class="overlay" id="overlay"><div class="popup"><div class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><h2>تم إنشاء الحساب</h2><p>يمكنك الآن تسجيل الدخول بكلمة المرور</p><button onclick="goLogin()">حسناً</button></div></div>
+<div class="modal-layer" id="resultModal"><div class="modal"><div class="result-icon" id="resultIcon"><svg id="iconErr" viewBox="0 0 52 52" style="display:none"><line x1="16" y1="16" x2="36" y2="36"></line><line x1="36" y1="16" x2="16" y2="36"></line></svg><svg id="iconOk" viewBox="0 0 52 52" style="display:none"><path d="M14 27 L22 35 L39 17"></path></svg></div><h3 id="modalTitle">تنبيه</h3><p id="modalMessage"></p><button onclick="closeResult()">حسناً</button></div></div>
+<script>
+if(location.protocol==='http:'){ location.replace('https://'+location.host+location.pathname+location.search); }
+let otpVerified=false, verifiedCode='';
+const SUPA_URL = "https://pmclqzwwbednvytijrsh.supabase.co";
+const SUPA_KEY = "sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
+function setDate(){let d=new Date();document.getElementById('dateNow').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',year:'numeric'})+' - '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}setDate();
+function showResult(type,title,message){
+  const icon=document.getElementById("resultIcon");
+  icon.className="result-icon "+type;
+  document.getElementById("iconErr").style.display = type==="error" ? "block" : "none";
+  document.getElementById("iconOk").style.display = type==="success" ? "block" : "none";
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalMessage").textContent=message;
+  document.getElementById("resultModal").classList.add("show");
+}
+function closeResult(){document.getElementById("resultModal").classList.remove("show");}
+document.getElementById("resultModal").addEventListener("click",e=>{if(e.target===e.currentTarget)closeResult();});
+function setStep(n){[1,2,3].forEach(i=>{document.getElementById('s'+i).classList.remove('active');document.getElementById('step'+i).classList.add('hidden')});document.getElementById('s'+n).classList.add('active');document.getElementById('step'+n).classList.remove('hidden');if(n>1)document.getElementById('s1').classList.add('done');if(n>2)document.getElementById('s2').classList.add('done')}
+function setSendBtn(txt,disabled){let b=document.getElementById('sendBtn');document.getElementById('sendTxt').textContent=txt;b.disabled=disabled;}
+async function sendCode(){
+  let p=document.getElementById('phone').value.trim();
+  if(p.length!==11||!p.startsWith('01')){showResult('error','خطأ','اكتب رقم واتساب صح 11 رقم ويبدأ بـ 01');return}
+  document.getElementById('phoneError').style.display='none';
+  setSendBtn('جاري الفحص...',true);
+  try{
+    let chk=await fetch(SUPA_URL+'/rest/v1/rpc/check_phone_exists_secure',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_phone:p})});
+    let exists=await chk.json();
+    if(Array.isArray(exists)) exists=exists[0];
+    if(typeof exists==='object'&&exists!==null) exists=exists.exists??exists.result??exists.check_phone_exists_secure;
+    if(exists===true){ document.getElementById('phoneError').style.display='flex'; setSendBtn('إرسال كود التحقق',false); return; }
+  }catch(e){}
+  setSendBtn('جاري الإرسال...',true);
+  try{
+    let r=await fetch(SUPA_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SUPA_KEY,apikey:SUPA_KEY},body:JSON.stringify({to:p,mode:"otp"})});
+    if(!r.ok) throw new Error('فشل ارسال الكود');
+  }catch(e){ showResult('error','مشكلة','مش قادر ابعت الكود دلوقتي، حاول تاني'); setSendBtn('إرسال كود التحقق',false); return; }
+  document.getElementById('phoneShow').innerText=p;
+  setStep(2);startTimer();
+  setTimeout(()=>{let first=document.querySelector('.otp'); if(first){first.focus(); first.click();}},100);
+  setSendBtn('إرسال كود التحقق',false);
+}
+async function resendCode(){
+  let p=document.getElementById('phone').value.trim();
+  if(!p) return;
+  try{ await fetch(SUPA_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SUPA_KEY,apikey:SUPA_KEY},body:JSON.stringify({to:p,mode:"otp"})}); showResult('success','تم','تم إعادة إرسال الكود'); startTimer(); }catch(e){ showResult('error','مشكلة','مش قادر ابعت الكود دلوقتي'); }
+}
+function backTo1(){setStep(1)}
+let t=120,ti;function startTimer(){clearInterval(ti);t=120;document.getElementById('timer').innerText=t;ti=setInterval(()=>{t--;document.getElementById('timer').innerText=t;if(t<=0)clearInterval(ti)},1000)}
+document.querySelectorAll('.otp').forEach((el,idx,arr)=>{
+  el.addEventListener('input',()=>{ el.value=el.value.replace(/[^0-9]/g,''); if(el.value && idx<5){ arr[idx+1].focus(); } });
+  el.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!el.value&&idx>0)arr[idx-1].focus()});
+  el.addEventListener('paste',e=>{ e.preventDefault(); let d=(e.clipboardData.getData('text')||'').replace(/[^0-9]/g,'').slice(0,6); d.split('').forEach((ch,i)=>{ if(arr[i]) arr[i].value=ch; }); if(d.length) arr[Math.min(d.length,5)].focus(); });
+});
+async function verifyCode(){
+  let code=[...document.querySelectorAll('.otp')].map(i=>i.value).join('');
+  let p=document.getElementById('phone').value.trim();
+  if(code.length!==6){showResult('error','خطأ','اكتب الكود 6 أرقام');return}
+  try{
+    let r=await fetch(SUPA_URL+'/rest/v1/rpc/verify_otp_secure',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_phone:p,p_code:code})});
+    let ok=await r.json();
+    if(Array.isArray(ok)) ok=ok[0];
+    if(typeof ok==='object'&&ok!==null) ok=ok.result??ok.is_valid??ok.verify_otp_secure??ok.success??false;
+    if(ok!==true){showResult('error','الكود غلط','الكود غلط او انتهى، جرب تاني');return}
+    otpVerified=true; verifiedCode=code; showResult('success','تم التحقق','تم التحقق بنجاح، أكمل بياناتك');
+    setTimeout(()=>{closeResult(); setStep(3);},1000);
+  }catch(e){ showResult('error','مشكلة','مش قادر اتحقق دلوقتي'); }
+}
+async function finish(){
+let f=document.getElementById('fName').value.trim(),l=document.getElementById('lName').value.trim(),p=document.getElementById('pass').value.trim(),g=document.getElementById('gov').value;
+if(!f||!l||!g||p.length<6){showResult('error','خطأ','اكمل كل البيانات صح، كلمة المرور 6 على الأقل');return}
+if(!otpVerified||!verifiedCode){showResult('error','خطأ','اتحقق من الكود الاول');setStep(2);return}
+let fullName = f + ' ' + l;
+let phone = document.getElementById('phone').value.trim();
+try{
+  let email = phone + '@hamada-riyad.xyz';
+  let ar = await fetch(SUPA_URL + '/auth/v1/signup',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:p})});
+  let aj = await ar.json();
+  let authId = aj && aj.user ? aj.user.id : null;
+  let token = aj && aj.access_token ? aj.access_token : null;
+  if(!authId){
+    let sr = await fetch(SUPA_URL + '/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:p})});
+    let sj = await sr.json();
+    if(sj && sj.user) { authId = sj.user.id; token = sj.access_token; }
+  }
+  if(!authId || !token){ showResult('error','مشكلة','مش قادر اعمل الحساب، الرقم ده ممكن يكون مسجل قبل كده، سجل دخول'); return; }
+  let pr = await fetch(SUPA_URL + '/rest/v1/profiles',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({id:authId,phone:phone,name:fullName,gov:g,balance:0})});
+  if(!pr.ok){ let txt = await pr.text(); if(txt.includes('duplicate')){ showResult('error','مسجل قبل كده','الرقم ده مسجل قبل كده، سجل دخول'); return; } showResult('error','خطأ','خطأ في الحفظ: '+txt.slice(0,200)); return; }
+}catch(e){ showResult('error','مشكلة','مش قادر اوصل للسيرفر: ' + e.message); return; }
+document.getElementById('pass').value='';
+document.getElementById('overlay').classList.add('show')
+}
+function goLogin(){window.location.href='index.html'}
+</script></body></html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#101827"><title>الاشتراك</title><style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{min-height:100vh;padding:12px 14px 130px;background:radial-gradient(circle at 15% 15%,#263752 0,transparent 34%),radial-gradient(circle at 90% 85%,#263044 0,transparent 30%),linear-gradient(135deg,#0b1220,#142137 55%,#0c1524);color:#f7f3e9}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 2px 12px;max-width:420px;margin:0 auto}
+.top .phone{background:rgba(255,255,255,.06);border:1px solid rgba(216,181,109,.25);border-radius:20px;padding:7px 12px;font-weight:800;font-size:14px;display:flex;gap:6px;align-items:center;direction:ltr;color:#f0d69a}
+.top .phone svg{width:16px;height:16px}
+.top .brand{text-align:left;font-weight:800;font-size:13px;line-height:1.3;color:#fff;display:flex;align-items:center;gap:6px}.top .brand svg{width:18px;height:18px;color:#f0d69a}.top .brand small{color:#8899b0;font-size:11px}
+.back{max-width:420px;margin:0 auto;padding:0 4px;color:#aab4c3;font-size:13px;cursor:pointer}
+.box{max-width:420px;margin:14px auto;background:linear-gradient(160deg,#1d2b41,#111c2d);border:1px solid rgba(216,181,109,.25);border-radius:20px;padding:18px 16px}
+.balBox{text-align:center;padding:10px 0}
+.balBox .lbl{font-size:13px;color:#aab4c3}.balBox .val{font-size:22px;font-weight:800;margin-top:4px;direction:ltr;color:#fff}.balBox .val small{font-size:13px;color:#8899b0;font-weight:400}
+.btnGold{width:100%;background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border:none;padding:13px;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;margin-top:10px}
+.btnGold:disabled{opacity:.6}
+.box2{max-width:420px;margin:12px auto;background:linear-gradient(160deg,rgba(30,44,65,.97),rgba(15,25,40,.98));border:1px solid rgba(216,181,109,.25);border-radius:20px;padding:18px 16px}
+.box2 h3{text-align:center;font-size:17px;margin-bottom:14px;color:#fff}
+label{font-size:13px;color:#aab4c3;display:block;margin:12px 0 6px}
+select,input{width:100%;padding:13px;border:1px solid rgba(210,220,235,.16);background:#0d1727;border-radius:12px;font-size:14px;outline:none;color:#fff}
+select:focus,input:focus{border-color:#d8b56d}
+select option{background:#17243a}
+.actBox{background:rgba(216,181,109,.12);border:1px solid rgba(216,181,109,.25);border-radius:12px;padding:13px;text-align:center;font-weight:800;font-size:14px;margin-top:12px;color:#f0d69a}
+.err{display:none;background:rgba(220,38,38,.15);border:1px solid rgba(220,38,38,.4);color:#fca5a5;border-radius:12px;padding:11px;text-align:center;font-weight:800;font-size:14px;margin-top:12px}
+.ok{display:none;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);color:#a7f3d0;border-radius:12px;padding:11px;text-align:center;font-weight:800;font-size:14px;margin-top:12px}
+.nav{position:fixed;bottom:14px;left:12px;right:12px;background:#1a2a44;border:1px solid rgba(216,181,109,.25);border-radius:28px;display:flex;justify-content:space-between;align-items:center;padding:8px;max-width:420px;margin:0 auto;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:50}
+.nav button,.nav a{flex:1;border:none;background:transparent;text-decoration:none;cursor:pointer;text-align:center;padding:8px 2px;border-radius:20px;color:#8899b0;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.nav button svg,.nav a svg{width:22px;height:22px}
+.nav .active{background:rgba(216,181,109,.15);color:#f0d69a}
+.notifDot{position:absolute;top:2px;left:50%;margin-left:2px;min-width:19px;height:19px;padding:0 5px;background:#dc2626;color:#fff;border-radius:20px;border:2px solid #1a2a44;display:none;align-items:center;justify-content:center;font-size:11px;font-weight:900;line-height:1}
+.err svg,.ok svg{width:18px;height:18px;vertical-align:middle}
+</style></head><body>
+<script>if(location.protocol==='http:'){location.replace('https://'+location.host+location.pathname+location.search);} if(sessionStorage.getItem('isLogged')!=='1' || !sessionStorage.getItem('sb_token')){location.href='index.html'}</script>
+<div class="top"><div class="phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> <span id="phoneTxt">-</span></div><div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>خدماتك<br><small>بسهولة</small></span></div></div>
+<div class="back" onclick="location.href='etisalat.html'">‹ رجوع للباقات</div>
+<div class="box"><div class="balBox"><div class="lbl">رصيدك الحالي</div><div class="val"><span id="balTxt">0</span> <small>جنيه</small></div></div><button class="btnGold" onclick="location.href='recharge.html'">شحن الرصيد</button></div>
+<div class="box2">
+<h3>اختر الباقة</h3>
+<label>اختر الباقة</label>
+<select id="pkgSelect">
+<option value="290">باقة 15 جيجا انترنت + 1500 دقيقة - 290 جنيه</option>
+<option value="340">باقة 20 جيجا انترنت + 1500 دقيقة - 340 جنيه</option>
+</select>
+<label>رقم التفعيل</label>
+<input id="actNum" placeholder="اكتب الرقم اللي هيفعل الباقة عليه - 11 رقم" inputmode="numeric" maxlength="11" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)">
+<label>اسم العميل (اختياري)</label>
+<input id="clientName" placeholder="اسم العميل">
+<div class="actBox">التفعيل القادم: <span id="actTxt">يوم 1 من الشهر الجاي</span></div>
+<div class="err" id="errBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> رصيدك الحالي غير كافي</div>
+<div class="ok" id="okBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> تم ارسال طلبك بنجاح</div>
+<button class="btnGold" id="sendBtn" onclick="checkAndSubscribe()">ارسال طلب</button>
+</div>
+<div class="nav">
+<a href="home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>الرئيسية</span></a>
+<a href="notifications.html"><span class="notifDot" id="notifDot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>الإشعارات</span></a>
+<a href="account.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>صفحتي</span></a>
+<button onclick="doLogout()" style="color:#fca5a5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>خروج</span></button>
+</div>
+<script>
+const SUPA_URL = "https://pmclqzwwbednvytijrsh.supabase.co";
+const SB_URL = SUPA_URL;
+const SB_KEY = "sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
+function getToken(){ return sessionStorage.getItem('sb_token') || ''; }
+function authHeaders(){ let t=getToken(); return {apikey:SB_KEY, Authorization:'Bearer '+(t||SB_KEY), 'Content-Type':'application/json'}; }
+async function doLogout(){ let t=getToken(); if(t){ try{ await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}); }catch(e){} } sessionStorage.clear(); location.href='index.html'}
+let myName='';
+async function loadProfile(){
+  try{
+    let r=await fetch(SB_URL+'/rest/v1/rpc/get_my_profile_secure',{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
+    let p=await r.json();
+    if(p && p.phone) document.getElementById('phoneTxt').innerText=p.phone;
+    if(p && p.name){ myName=p.name; if(!document.getElementById('clientName').value) document.getElementById('clientName').value=p.name; }
+  }catch(e){}
+}
+loadProfile();
+function getNextActivation(){let d=new Date().getDate();if(d>=1&&d<=13)return 'يوم 15';if(d>=14&&d<=15)return 'اليوم - يوم 15';return 'يوم 1 من الشهر الجاي';}
+document.getElementById('actTxt').innerText=getNextActivation();
+let bal=0;
+async function loadBal(){
+  try{
+    let r=await fetch(SB_URL+'/rest/v1/rpc/get_balance_secure',{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
+    let v=await r.json(); if(typeof v==='number'){bal=v; document.getElementById('balTxt').innerText=bal.toFixed(0);}
+  }catch(e){}
+}
+loadBal();
+let pre = new URLSearchParams(location.search).get('pkg') || '';
+if(pre.includes('20')) document.getElementById('pkgSelect').value='340';
+else document.getElementById('pkgSelect').value='290';
+async function checkAndSubscribe(){
+  let btn=document.getElementById('sendBtn'); if(btn.disabled) return;
+  let pkgSelect = document.getElementById('pkgSelect');
+  let price = parseInt(pkgSelect.value);
+  if(price!==290 && price!==340){ alert('اختر باقة صح'); return; }
+  let gb = price === 340 ? '20 جيجا' : '15 جيجا';
+  let pkgName = price === 340 ? 'باقة 20 جيجا + 1500 دقيقة' : 'باقة 15 جيجا + 1500 دقيقة';
+  let actNum = document.getElementById('actNum').value.trim();
+  let custName = document.getElementById('clientName').value.trim() || myName || '';
+  if(!/^01[0-9]{9}$/.test(actNum)){alert('رقم التفعيل لازم يكون 11 رقم ويبدأ بـ 01');return;}
+  if(bal < price){
+    document.getElementById('errBox').style.display='block';
+    document.getElementById('okBox').style.display='none';
+    return;
+  }
+  btn.disabled=true; btn.innerText='جاري الارسال...';
+  document.getElementById('errBox').style.display='none';
+  try{
+    let r = await fetch(SB_URL+'/rest/v1/rpc/create_order_secure',{method:'POST',headers:authHeaders(),body:JSON.stringify({p_package_name:pkgName,p_amount:price,p_act_num:actNum,p_customer_name:custName})});
+    if(!r.ok) throw new Error(await r.text());
+    let ok = await r.json();
+    if(!ok) throw new Error('الرصيد غير كافي');
+    document.getElementById('okBox').style.display='block';
+    let act = getNextActivation();
+    let actDay = act.includes('15') ? '15' : '1';
+    let msg = 'تم حجز الباقة بنجاح\n\n' + 'الرقم: ' + actNum + '\n' + 'الباقة: ' + gb + '\n' + 'الدقائق: 1500\n\n' + 'ميعاد تنفيذ الطلب: يوم ' + actDay + ' من كل شهر\n\n' + 'في حالة عدم تفعيل الباقة في نفس الميعاد المحجوز، سيتم ترحيل الطلب تلقائيًا إلى أقرب ميعاد متاح.\n\n' + 'المواعيد المتاحة: 1  - 15\n\n' + 'https://hamada-riyad.xyz/';
+    setTimeout(()=>{ window.open('https://wa.me/201141155147?text='+encodeURIComponent(msg),'_blank'); btn.disabled=false; btn.innerText='ارسال طلب'; location.href='notifications.html'; },600);
+  }catch(e){
+    btn.disabled=false; btn.innerText='ارسال طلب';
+    alert('حصل خطأ في تسجيل الطلب: '+e.message);
+  }
+}
+async function checkNotifDot(){
+  try{
+    let r=await fetch(SB_URL+"/rest/v1/rpc/get_unread_count_secure",{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
+    let c=await r.json();
+    let dot=document.getElementById('notifDot');
+    if(!dot) return;
+    c=typeof c==='number'?c:0;
+    if(c>0){ dot.style.display='flex'; dot.innerText = c>99 ? '99+' : String(c); }
+    else { dot.style.display='none'; }
+  }catch(e){}
+}
+checkNotifDot();
+setInterval(checkNotifDot, 30000);
+</script></body></html>
