@@ -114,8 +114,14 @@ const SB_KEY="sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
 const SITE = "https://hamada-riyad.xyz/";
 function getToken(){ return sessionStorage.getItem('sb_token') || ''; }
 function authHeaders(){ let t=getToken(); return {apikey:SB_KEY, Authorization:'Bearer '+(t||SB_KEY), 'Content-Type':'application/json'}; }
+const ULTRA_INSTANCE = "198626";
+const ULTRA_TOKEN = "soebj1hyj17sc948";
 async function sendWhatsApp(to, body){
-  try{ window.open('https://wa.me/'+String(to).replace(/[^0-9]/g,'')+'?text='+encodeURIComponent(body),'_blank'); }catch(e){}
+  try{
+    let phone = String(to).replace(/[^0-9]/g,'');
+    if(phone.startsWith('0')) phone = '20' + phone.slice(1);
+    await fetch("https://api.ultramsg.com/instance"+ULTRA_INSTANCE+"/messages/chat", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({token: ULTRA_TOKEN, to: phone, body: body})});
+  }catch(e){ console.log("whatsapp err", e); }
 }
 async function callRpc(name, body){
   body = body || {};
