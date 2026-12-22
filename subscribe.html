@@ -100,7 +100,7 @@ async function checkAndSubscribe(){
     document.getElementById('okBox').style.display='none';
     return;
   }
-  btn.disabled=true; btn.innerText='جاري الارسال...';
+  alert('myPhone='+myPhone); btn.disabled=true; btn.innerText='جاري الارسال...';
   document.getElementById('errBox').style.display='none';
   try{
     let r = await fetch(SB_URL+'/rest/v1/rpc/create_order_secure',{method:'POST',headers:authHeaders(),body:JSON.stringify({p_package_name:pkgName,p_amount:price,p_act_num:actNum,p_customer_name:custName,p_user_phone:myPhone})});
