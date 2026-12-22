@@ -111,7 +111,7 @@ async function checkAndSubscribe(){
     let act = getNextActivation();
     let actDay = act.includes('15') ? '15' : '1';
     let msg = 'تم حجز الباقة بنجاح\n\n' + 'الرقم: ' + actNum + '\n' + 'الباقة: ' + gb + '\n' + 'الدقائق: 1500\n\n' + 'ميعاد تنفيذ الطلب: يوم ' + actDay + ' من كل شهر\n\n' + 'في حالة عدم تفعيل الباقة في نفس الميعاد المحجوز، سيتم ترحيل الطلب تلقائيًا إلى أقرب ميعاد متاح.\n\n' + 'المواعيد المتاحة: 1  - 15\n\n' + 'https://hamada-riyad.xyz/';
-    setTimeout(()=>{ window.open('https://wa.me/201141155147?text='+encodeURIComponent(msg),'_blank'); btn.disabled=false; btn.innerText='ارسال طلب'; location.href='notifications.html'; },600);
+    setTimeout(async ()=>{ try{ await fetch(SB_URL+'/functions/v1/send-whatsapp',{method:'POST',headers:authHeaders(),body:JSON.stringify({to:'201141155147', message:msg})}); }catch(e){} btn.disabled=false; btn.innerText='ارسال طلب'; location.href='notifications.html'; },600);
   }catch(e){
     btn.disabled=false; btn.innerText='ارسال طلب';
     alert('حصل خطأ في تسجيل الطلب: '+e.message);
