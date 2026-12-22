@@ -290,4 +290,13 @@ async function rejectWithdraw(id){
 }
 async function chatWithdraw(id){ let w=withdrawalsList.find(x=>x.id==id); if(!w)return; await sendWhatsApp(w.user_phone,'اهلا بيك، بخصوص طلب سحب '+w.amount+' جنيه، '); }
 checkAdmin();
-</script></body></html>
+</script>
+<script>
+// fix back button - ميرجعش للدخول
+history.pushState({page:'menu'},'');
+window.addEventListener('popstate',function(e){
+  try{ goMenu(); }catch(err){}
+  history.pushState({page:'menu'},'');
+});
+</script>
+</body></html>
