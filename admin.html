@@ -127,7 +127,7 @@ async function checkAdmin(){
  if(sessionStorage.getItem('isLogged')!=='1'||!getToken()){ location.href='home.html'; return; }
  try{
   let p=null;
-  try{ p=await callRpc('get_my_profile_secure',{}); }catch(e){}
+ try{ let r=await callRpc('get_my_profile_secure',{}); p=Array.isArray(r)?r[0]:r }catch(e){}
   if(!p||p.is_admin!==true){
    const tok=getToken();
    const ur=await fetch(SB_URL+'/auth/v1/user',{headers:{apikey:SB_KEY,Authorization:'Bearer '+tok}});
