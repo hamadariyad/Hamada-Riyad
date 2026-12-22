@@ -62,11 +62,12 @@ function getToken(){ return sessionStorage.getItem('sb_token') || ''; }
 function authHeaders(){ let t=getToken(); return {apikey:SB_KEY, Authorization:'Bearer '+(t||SB_KEY), 'Content-Type':'application/json'}; }
 async function doLogout(){ let t=getToken(); if(t){ try{ await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}); }catch(e){} } sessionStorage.clear(); location.href='index.html'}
 let myName='';
+let myPhone='';
 async function loadProfile(){
   try{
     let r=await fetch(SB_URL+'/rest/v1/rpc/get_my_profile_secure',{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
     let p=await r.json();
-    if(p && p.phone) document.getElementById('phoneTxt').innerText=p.phone;
+    if(p && p.phone){ myPhone=p.phone; document.getElementById('phoneTxt').innerText=p.phone; }
     if(p && p.name){ myName=p.name; if(!document.getElementById('clientName').value) document.getElementById('clientName').value=p.name; }
   }catch(e){}
 }
@@ -102,7 +103,7 @@ async function checkAndSubscribe(){
   btn.disabled=true; btn.innerText='جاري الارسال...';
   document.getElementById('errBox').style.display='none';
   try{
-    let r = await fetch(SB_URL+'/rest/v1/rpc/create_order_secure',{method:'POST',headers:authHeaders(),body:JSON.stringify({p_package_name:pkgName,p_amount:price,p_act_num:actNum,p_customer_name:custName})});
+    let r = await fetch(SB_URL+'/rest/v1/rpc/create_order_secure',{method:'POST',headers:authHeaders(),body:JSON.stringify({p_package_name:pkgName,p_amount:price,p_act_num:actNum,p_customer_name:custName,p_user_phone:myPhone})});
     if(!r.ok) throw new Error(await r.text());
     let ok = await r.json();
     if(!ok) throw new Error('الرصيد غير كافي');
