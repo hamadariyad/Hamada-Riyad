@@ -1,182 +1,334 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101827">
-<title>تسجيل الدخول</title>
-<style>
-:root{--navy:#101827;--navy2:#17243a;--gold:#d8b56d;--gold2:#f0d69a;--text:#f7f3e9;--muted:#aab4c3;--line:rgba(216,181,109,.25)}
-*{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",Tahoma,Arial,sans-serif}
-body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(circle at 15% 15%,#263752 0,transparent 34%),radial-gradient(circle at 90% 85%,#263044 0,transparent 30%),linear-gradient(135deg,#0b1220,#142137 55%,#0c1524);color:var(--text)}
-.box{width:100%;max-width:420px;padding:30px 26px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(160deg,rgba(30,44,65,.97),rgba(15,25,40,.98));box-shadow:0 24px 70px rgba(0,0,0,.38);animation:fadeUp .65s ease;position:relative;overflow:hidden}
-.box:before{content:"";position:absolute;inset:0 20% auto;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-.logo{text-align:center;margin-bottom:22px}
-.logo .icon{width:66px;height:66px;border:1px solid rgba(240,214,154,.55);border-radius:21px;background:linear-gradient(145deg,#e5c783,#b68b42);color:#182235;display:flex;align-items:center;justify-content:center;margin:0 auto 13px;box-shadow:0 8px 24px rgba(216,181,109,.2);animation:pop .7s ease}
-.logo .icon svg{width:32px;height:32px}
-.logo h2{font-size:22px;color:#fff;animation:fadeDown .7s ease}
-.logo p{font-size:13px;color:var(--muted);margin-top:7px;animation:fadeDown .8s ease}
-.zekr{border:1px solid var(--line);border-radius:16px;padding:14px 12px;text-align:center;margin-bottom:22px;min-height:91px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(135deg,rgba(216,181,109,.12),rgba(216,181,109,.035));animation:fadeUp .9s ease}
-.zekr b{font-size:15px;color:var(--gold2);line-height:1.9}
-.zekr small{color:#aeb8c7;font-size:11px;margin-top:5px;display:flex;align-items:center;justify-content:center;gap:6px}
-.zekr small svg{width:15px;height:15px;color:var(--gold2)}
-label{display:block;font-size:13px;margin:14px 0 7px;color:#e8dfce;font-weight:600}
-input{width:100%;padding:14px 15px;border:1px solid rgba(210,220,235,.16);border-radius:13px;font-size:15px;outline:none;text-align:right;color:#fff;background:#0d1727;transition:border-color .2s,box-shadow .2s}
-input::placeholder{color:#77869a}
-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,181,109,.12)}
-.btn{width:100%;background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border:0;padding:14px;border-radius:13px;font-size:16px;font-weight:800;margin-top:21px;cursor:pointer;box-shadow:0 8px 20px rgba(184,141,72,.18);transition:transform .2s,filter .2s}
-.btn:active{transform:scale(.985);filter:brightness(.95)}
-.btn:disabled{opacity:.6;cursor:not-allowed}
-.links{display:flex;justify-content:space-between;gap:12px;margin-top:17px;font-size:13px}
-.links a,.new a{color:var(--gold2);text-decoration:none;font-weight:700}
-.links a:hover,.new a:hover{text-decoration:underline}
-.new{margin-top:20px;text-align:center;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:13px;font-size:13px;color:#c0c9d5}
-.brandFooter{margin-top:16px;text-align:center;font-size:11px;font-weight:700;color:#8899b0}
-.brandFooter b{color:#f0d69a}
-.modal-layer{position:fixed;inset:0;background:rgba(3,8,16,.78);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:999;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
-.modal-layer.show{opacity:1;visibility:visible}
-.modal{width:100%;max-width:340px;background:linear-gradient(160deg,#1d2b41,#111c2d);border:1px solid var(--line);border-radius:20px;padding:28px 22px 22px;text-align:center;box-shadow:0 18px 55px rgba(0,0,0,.45);transform:scale(.9) translateY(12px);transition:transform .28s}
-.modal-layer.show .modal{transform:scale(1) translateY(0)}
-.result-icon{width:76px;height:76px;border-radius:50%;margin:0 auto 17px;display:flex;align-items:center;justify-content:center}
-.result-icon.error{border:3px solid #e58a8a;color:#e58a8a}
-.result-icon.success{border:3px solid #9bcf9b;color:#9bcf9b}
-.result-icon svg{width:45px;height:45px}
-.result-icon path,.result-icon line{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60}
-.modal-layer.show .result-icon path,.modal-layer.show .result-icon line{animation:drawMark .55s .12s ease forwards}
-.modal h3{font-size:23px;color:#fff;margin-bottom:10px}
-.modal p{font-size:14px;color:#c0c9d5;line-height:1.8;margin-bottom:22px}
-.modal button{background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border:0;border-radius:10px;padding:10px 30px;font-size:15px;font-weight:800;cursor:pointer}
-@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-@keyframes fadeDown{from{opacity:0;transform:translateY(-15px)}to{opacity:1;transform:translateY(0)}}
-@keyframes pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
-@keyframes drawMark{to{stroke-dashoffset:0}}
-@media(max-width:420px){.box{padding:26px 20px;border-radius:22px}.logo h2{font-size:20px}.links{font-size:12px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<main class="box">
-  <div class="logo"><div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></div><h2>أهلاً بيك، سجل دخولك</h2><p>سجل دخولك عشان تتابع طلباتك وباقاتك</p></div>
-  <section class="zekr" aria-live="polite"><b id="zekrText">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</b><small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 5.9 6.1.6-4.6 4.1 1.4 6-5.3-3.2L6.7 18.6l1.4-6L3.5 8.5l6.1-.6z"/></svg> اذكر الله</small></section>
-  <form id="loginForm" novalidate autocomplete="off">
-    <label for="phone">رقم الموبايل</label>
-    <input type="tel" id="phone" name="phone" placeholder="01xxxxxxxxx" maxlength="11" inputmode="numeric" autocomplete="off">
-    <label for="pass">كلمة المرور</label>
-    <input type="password" id="pass" name="pass" placeholder="اكتب كلمة المرور" autocomplete="new-password">
-    <button class="btn" type="submit" id="loginBtn">تسجيل الدخول</button>
-  </form>
-  <div class="links"><a href="reset.html">نسيت كلمة المرور؟</a><a href="register.html">إنشاء حساب</a></div>
-  <div class="new">لسه معندكش حساب؟ <a href="register.html">اعمل حساب جديد</a></div>
-  <div class="brandFooter"><b>Hamada Riyad</b> ©2027</div>
-</main>
-<div class="modal-layer" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="result-icon" id="resultIcon"><svg id="iconErr" viewBox="0 0 52 52" aria-hidden="true" style="display:none"><line x1="16" y1="16" x2="36" y2="36"></line><line x1="36" y1="16" x2="16" y2="36"></line></svg><svg id="iconOk" viewBox="0 0 52 52" aria-hidden="true" style="display:none"><path d="M14 27 L22 35 L39 17"></path></svg></div><h3 id="modalTitle">تنبيه</h3><p id="modalMessage"></p><button type="button" onclick="closeResult()">حسناً</button></div></div>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#101827"><title>لوحة الادمن</title><style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{min-height:100vh;padding:16px 14px 40px;background:radial-gradient(circle at 15% 15%,#263752 0,transparent 34%),radial-gradient(circle at 90% 85%,#263044 0,transparent 30%),linear-gradient(135deg,#0b1220,#142137 55%,#0c1524);color:#f7f3e9}
+.box{max-width:520px;margin:0 auto}
+h2{text-align:center;margin:10px 0 16px;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
+h2 svg{width:22px;height:22px;color:#f0d69a}
+.card{background:linear-gradient(160deg,rgba(30,44,65,.97),rgba(15,25,40,.98));border:1px solid rgba(216,181,109,.25);border-radius:16px;padding:16px;margin-bottom:12px}
+.card h3{color:#fff;display:flex;align-items:center;gap:8px}
+.card h3 svg{width:18px;height:18px;color:#f0d69a}
+button{width:100%;padding:13px;border:none;border-radius:12px;font-weight:800;cursor:pointer;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px}
+button svg{width:16px;height:16px}
+.btnRed{background:#dc2626;color:#fff}.btnGreen{background:#22C55E;color:#fff}
+.req{border-bottom:1px solid rgba(216,181,109,.15);padding:12px 0}
+.req b{font-size:15px;color:#fff;display:flex;align-items:center;gap:6px}
+.req b svg{width:16px;height:16px;color:#f0d69a}
+.req p{font-size:13px;color:#aab4c3;margin-top:4px;line-height:1.7}
+.row{display:flex;gap:8px;margin-top:10px}.row button{margin:0;padding:11px;font-size:14px}
+.badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
+.wait{background:rgba(245,158,11,.15);color:#fde68a}.done{background:rgba(34,197,94,.15);color:#a7f3d0}.no{background:rgba(220,38,38,.15);color:#fca5a5}
+.waBtn{background:#25D366;color:#fff}
+.tabs{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.tabs button{flex:1;padding:18px;font-size:17px;color:#172235;min-width:100px;margin:0;background:linear-gradient(110deg,#b88d48,#e8cc8b)}
+.hidden{display:none}
+.shotImg{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px;border:1px solid rgba(216,181,109,.25)}
+input.search{width:100%;padding:12px;border:1px solid rgba(210,220,235,.16);background:#0d1727;border-radius:12px;font-size:14px;outline:none;margin-bottom:10px;color:#fff}
+input.search::placeholder{color:#8899b0}
+.userBal{color:#f0d69a;font-weight:800}
+.backBtn{background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235}
+.menuTitle{text-align:center;color:#aab4c3;font-size:14px;margin-bottom:12px}
+.popOverlay{position:fixed;inset:0;background:rgba(3,8,16,.78);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;z-index:9999}
+.popOverlay.show{display:flex}
+.popBox{background:linear-gradient(160deg,#1d2b41,#111c2d);border:1px solid rgba(216,181,109,.25);width:100%;max-width:320px;border-radius:22px;padding:26px 20px 20px;text-align:center;animation:popIn .35s}
+@keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.popIcon{width:74px;height:74px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center}
+.popIcon svg{width:36px;height:36px}
+.popIcon.ok{border:3.5px solid #22C55E;color:#22C55E}.popIcon.err{border:3.5px solid #EF4444;color:#EF4444}
+.popBox h3{font-size:19px;margin-bottom:6px;color:#fff}
+.popBox p{color:#aab4c3;font-size:13px;line-height:1.7}
+.popBox .popBtn{margin-top:16px;background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border:none;padding:11px 34px;border-radius:11px;font-weight:800;cursor:pointer;width:auto;min-width:120px}
+.confirmRow{display:flex;gap:8px;margin-top:16px}
+.confirmRow button{margin:0;padding:12px}
+.confirmRow .yesBtn{background:#22C55E;color:#fff}
+.confirmRow .noBtn{background:rgba(255,255,255,.08);color:#fff}
+.confirmRow.danger .yesBtn{background:#dc2626}
+</style></head><body><div class="box">
+<h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> لوحة الادمن</h2>
+<div id="menu">
+<p class="menuTitle">اختار قسم عشان تدخله</p>
+<div class="tabs">
+<button onclick="showTab('charge')">شحن <span id="cCharge">(0)</span></button>
+<button onclick="showTab('activate')">تفعيل <span id="cActive">(0)</span></button>
+<button onclick="showTab('withdraw')">سحب <span id="cWithdraw">(0)</span></button>
+<button onclick="showTab('users')">المستخدمين <span id="cUsers">(0)</span></button>
+</div>
+<button class="btnRed" onclick="logoutAdmin()">تسجيل خروج</button>
+</div>
+<div id="pages" class="hidden">
+<button class="backBtn" onclick="goMenu()">رجوع للقايمة</button>
+<div id="boxCharge" class="hidden"><div class="card"><h3>طلبات الشحن - <span id="countCharge">0</span></h3><div id="listCharge"></div></div></div>
+<div id="boxActivate" class="hidden"><div class="card"><h3>طلبات التفعيل - <span id="countActive">0</span></h3><div id="listActive"></div></div></div>
+<div id="boxWithdraw" class="hidden"><div class="card"><h3>طلبات السحب - <span id="countWithdraw">0</span></h3><div id="listWithdraw"></div></div></div>
+<div id="boxUsers" class="hidden"><div class="card"><h3>كل اللي سجلوا - <span id="countUsers">0</span></h3><input class="search" id="searchUser" placeholder="ابحث بالاسم او رقم الموبايل..." oninput="renderUsers()"><div id="listUsers"></div></div></div>
+<button class="btnRed" onclick="logoutAdmin()">تسجيل خروج</button>
+</div>
+</div>
+<div class="popOverlay" id="popOverlay"><div class="popBox" id="popBox">
+<div class="popIcon ok" id="popIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+<h3 id="popTitle">تم بنجاح</h3>
+<p id="popMsg">تم تنفيذ الطلب</p>
+<button class="popBtn" onclick="closePop()">تم</button>
+</div></div>
+<div class="popOverlay" id="confirmOverlay"><div class="popBox" id="confirmBox">
+<h3 id="confirmTitle">متأكد؟</h3>
+<p id="confirmMsg">متأكد من تنفيذ الطلب ده؟</p>
+<div class="confirmRow" id="confirmRow">
+<button class="yesBtn" id="confirmYes" onclick="doConfirmYes()">ايوه، أكّد</button>
+<button class="noBtn" onclick="closeConfirm()">إلغاء</button>
+</div>
+</div></div>
 <script>
-if(location.protocol==='http:'){location.replace('https://'+location.host+location.pathname+location.search);}
-const SUPA_URL="https://pmclqzwwbednvytijrsh.supabase.co";
-const SUPA_KEY="sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
-const azkar=["سُبْحَانَ اللَّهِ وَبِحَمْدِهِ","أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ","لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ","اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ","سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ","لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ","سُبْحَانَ اللَّهِ الْعَظِيمِ","الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ","رَضِيتُ بِاللَّهِ رَبًّا وَبِالْإِسْلَامِ دِينًا وَبِمُحَمَّدٍ نَبِيًّا","اللَّهُمَّ اغْفِرْ لِي وَارْحَمْنِي","يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ","اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي","حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ","اللَّهُمَّ اهْدِنِي وَسَدِّدْنِي","سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ","اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ","أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ","اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ"];
-let zekrIndex=0;
-setInterval(()=>{zekrIndex=(zekrIndex+1)%azkar.length;document.getElementById("zekrText").textContent=azkar[zekrIndex];},5000);
-let pendingRedirect=null;
-function showResult(type,title,message){
-  const icon=document.getElementById("resultIcon");
-  icon.className="result-icon "+type;
-  document.getElementById("iconErr").style.display = type==="error" ? "block" : "none";
-  document.getElementById("iconOk").style.display = type==="success" ? "block" : "none";
-  document.getElementById("modalTitle").textContent=title;
-  document.getElementById("modalMessage").textContent=message;
-  document.getElementById("resultModal").classList.add("show");
-}
-function closeResult(){
-  document.getElementById("resultModal").classList.remove("show");
-  if(pendingRedirect){ let url=pendingRedirect; pendingRedirect=null; location.replace(url); }
-}
-document.getElementById("resultModal").addEventListener("click",e=>{if(e.target===e.currentTarget)closeResult();});
-let failCount=parseInt(sessionStorage.getItem('loginFails')||'0');
-let lockUntil=parseInt(sessionStorage.getItem('loginLock')||'0');
-function isLocked(){if(Date.now()<lockUntil){return Math.ceil((lockUntil-Date.now())/1000);}return 0;}
-function resetBtn(){ let b=document.getElementById("loginBtn"); if(b){ b.textContent="تسجيل الدخول"; b.disabled=false; } }
-window.addEventListener("pageshow",()=>{ resetBtn(); document.getElementById("resultModal").classList.remove("show"); });
-async function tryRefreshToken(){
-  let rt=sessionStorage.getItem('sb_refresh_token');
-  if(!rt) return null;
+if(location.protocol!=='https:' && location.hostname!=='localhost' && location.hostname!=='127.0.0.1'){location.replace('https://'+location.host+location.pathname+location.search);}
+// --- كاسر حلقة الرفرش للأدمن ---
+let LOOP_BROKEN = false;
+(function(){
   try{
-    let r=await fetch(SUPA_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
-    let j=await r.json();
-    if(r.ok && j.access_token){
-      sessionStorage.setItem('sb_token',j.access_token);
-      if(j.refresh_token) sessionStorage.setItem('sb_refresh_token',j.refresh_token);
-      return j.access_token;
-    }
-  }catch(e){}
-  return null;
-}
-async function fetchProfileWithToken(token){
-  try{
-    let pr=await fetch(SUPA_URL+'/rest/v1/rpc/get_my_profile_secure',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({})});
-    if(!pr.ok){
-      let nt=await tryRefreshToken();
-      if(nt && nt!==token){
-        pr=await fetch(SUPA_URL+'/rest/v1/rpc/get_my_profile_secure',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+nt,'Content-Type':'application/json'},body:JSON.stringify({})});
-        if(!pr.ok) return null;
-      } else return null;
-    }
-    let p=await pr.json();
-    if(Array.isArray(p)) p=p[0];
-    if(p && p.phone) return p;
-  }catch(e){}
-  return null;
-}
-async function saveLogin(phone,user,token,refreshToken){
-  sessionStorage.removeItem('loginFails');sessionStorage.removeItem('loginLock');
-  sessionStorage.setItem('isLogged','1');
-  sessionStorage.setItem('is_admin', user.is_admin ? '1' : '0');
-  sessionStorage.setItem('lastActivity', String(Date.now()));
-  if(token){ sessionStorage.setItem('sb_token',token); }
-  if(refreshToken){ sessionStorage.setItem('sb_refresh_token',refreshToken); }
-  if(user.is_admin){ pendingRedirect='admin.html'; showResult("success","تم الدخول","أهلاً بيك يا ادمن، جاري تحويلك..."); setTimeout(()=>{ if(pendingRedirect) closeResult(); },1000); }
-  else{ pendingRedirect='home.html'; showResult("success","تم الدخول","أهلاً بيك "+(user.name||'')+"، جاري تحويلك..."); setTimeout(()=>{ if(pendingRedirect) closeResult(); },1200); }
-}
-async function doLogin(e){
-  if(e) e.preventDefault();
-  let lockSec=isLocked();
-  if(lockSec>0){showResult("error","حاول بعد شوية","عملت محاولات كتير، استنى "+lockSec+" ثانية وحاول تاني");return false;}
-  const phone=document.getElementById("phone").value.trim();
-  const pass=document.getElementById("pass").value;
-  if(!/^01[0-9]{9}$/.test(phone)||pass.length<4){showResult("error","خطأ","خطأ في رقم الهاتف أو كلمة المرور");return false;}
-  let btn=document.getElementById("loginBtn");btn.textContent="جاري الدخول...";btn.disabled=true;
-  let email=phone+'@hamada-riyad.xyz';
-  try{
-    let ar=await fetch(SUPA_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pass})});
-    let aj=await ar.json();
-    document.getElementById("pass").value='';
-    if(!ar.ok || !aj.access_token){
-      failCount++;sessionStorage.setItem('loginFails',String(failCount));
-      if(failCount>=5){lockUntil=Date.now()+60000;sessionStorage.setItem('loginLock',String(lockUntil));}
-      showResult("error","خطأ","رقم الموبايل او كلمة المرور غلط");resetBtn();return false;
-    }
-    let prof=await fetchProfileWithToken(aj.access_token);
-    if(!prof){
-      showResult("error","خطأ","الحساب موجود بس البروفايل مش موجود، اعمل حساب جديد");resetBtn();return false;
-    }
-    await saveLogin(phone,prof,aj.access_token,aj.refresh_token);
-    return false;
-  }catch(err){showResult("error","مشكلة في الاتصال","مش قادر اوصل للسيرفر، اتأكد ان عندك نت وحاول تاني");resetBtn();return false;}
-}
-document.getElementById("loginForm").addEventListener("submit",doLogin);
-(async()=>{
-  if(sessionStorage.getItem('isLogged')==='1' && sessionStorage.getItem('sb_token')){
-    let prof=await fetchProfileWithToken(sessionStorage.getItem('sb_token'));
-    if(prof){
-      if(prof.is_admin) location.replace('admin.html');
-      else location.replace('home.html');
-    } else {
+    let now = Date.now();
+    let last = parseInt(sessionStorage.getItem('lastAdminRedirect')||'0');
+    let cnt = parseInt(sessionStorage.getItem('adminRedirectCount')||'0');
+    if(now - last < 8000){ cnt++; } else { cnt = 0; }
+    sessionStorage.setItem('lastAdminRedirect', String(now));
+    sessionStorage.setItem('adminRedirectCount', String(cnt));
+    if(cnt >= 3){
+      LOOP_BROKEN = true;
       sessionStorage.removeItem('isLogged');
       sessionStorage.removeItem('sb_token');
       sessionStorage.removeItem('sb_refresh_token');
+      sessionStorage.removeItem('adminRedirectCount');
+      sessionStorage.setItem('loopBroken','1');
     }
-  }
+  }catch(e){}
 })();
-</script>
-</body>
-</html>
+let popAfter=null, confirmCb=null;
+function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function showPop(type,title,msg,after){
+  let ov=document.getElementById('popOverlay');
+  let icon=document.getElementById('popIcon');
+  popAfter=after||null;
+  icon.className='popIcon '+(type==='ok'?'ok':'err');
+  icon.innerHTML = type==='ok' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+  document.getElementById('popTitle').innerText=title;
+  document.getElementById('popMsg').innerText=msg;
+  ov.classList.add('show');
+}
+function closePop(){
+  document.getElementById('popOverlay').classList.remove('show');
+  if(popAfter){ let f=popAfter; popAfter=null; f(); }
+}
+function showConfirm(title,msg,cb,isDanger){
+  confirmCb=cb||null;
+  document.getElementById('confirmTitle').innerText=title;
+  document.getElementById('confirmMsg').innerText=msg;
+  document.getElementById('confirmRow').classList.toggle('danger', !!isDanger);
+  document.getElementById('confirmOverlay').classList.add('show');
+}
+function closeConfirm(){ document.getElementById('confirmOverlay').classList.remove('show'); confirmCb=null; }
+function doConfirmYes(){
+  document.getElementById('confirmOverlay').classList.remove('show');
+  let f=confirmCb; confirmCb=null; if(f) f();
+}
+const SB_URL="https://pmclqzwwbednvytijrsh.supabase.co";
+const SB_KEY="sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
+const SITE = "https://hamada-riyad.xyz/";
+const ULTRAMSG_INSTANCE = "instance198626";
+const ULTRAMSG_TOKEN = "soebj1hyj17sc948";
+function getToken(){ return sessionStorage.getItem('sb_token') || ''; }
+function authHeaders(){ let t=getToken(); return {apikey:SB_KEY, Authorization:'Bearer '+(t||SB_KEY), 'Content-Type':'application/json'}; }
+function formatPhoneEG(to){
+  let p = String(to).replace(/[^0-9]/g,'');
+  if(p.startsWith('0')) p = '20' + p.slice(1);
+  return p;
+}
+async function sendWhatsApp(to, body){
+  try{ window.open('https://wa.me/'+formatPhoneEG(to)+'?text='+encodeURIComponent(body),'_blank'); }catch(e){}
+}
+async function sendWhatsAppAuto(to, body){
+  try{
+    let r = await fetch(`https://api.ultramsg.com/${ULTRAMSG_INSTANCE}/messages/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: ULTRAMSG_TOKEN, to: formatPhoneEG(to), body: body })
+    });
+    let j = await r.json().catch(()=>null);
+    console.log("UltraMsg:", j);
+    return true;
+  }catch(e){ console.log("UltraMsg error", e); return false; }
+}
+async function callRpc(name, body){
+  body = body || {};
+  let r=await fetch(SB_URL+"/rest/v1/rpc/"+name,{method:"POST",headers:authHeaders(),body:JSON.stringify(body)});
+  if(!r.ok) throw new Error(await r.text());
+  return r.json().catch(()=>null);
+}
+function goToLogin(){
+  if(LOOP_BROKEN){
+    document.body.innerHTML = '<div style="max-width:420px;margin:80px auto;text-align:center;font-family:Segoe UI"><h2 style="color:#fff">اتكسرت حلقة الرفرش</h2><p style="color:#aab4c3;margin:12px 0;line-height:1.8">الجلسة كانت بايظة ومسحناها، دوس دخول وسجل من الأول</p><a href="index.html" style="display:inline-block;background:#e8cc8b;color:#172235;padding:13px 30px;border-radius:12px;font-weight:800;text-decoration:none">روح لصفحة الدخول</a></div>';
+    return;
+  }
+  location.replace('index.html');
+}
+async function checkAdmin(){
+  if(LOOP_BROKEN){ goToLogin(); return; }
+  if(sessionStorage.getItem('isLogged')!=='1' || !getToken()){ goToLogin(); return; }
+  try{
+    let arr=await callRpc('get_my_profile_secure',{});
+    let p=Array.isArray(arr)?arr[0]:arr;
+    if(!p){
+      // ممكن تكون غلطة شبكة، حاول مرة تانية قبل ما تطردك
+      await new Promise(r=>setTimeout(r,800));
+      arr=await callRpc('get_my_profile_secure',{});
+      p=Array.isArray(arr)?arr[0]:arr;
+    }
+    if(!p || p.is_admin!==true){ goToLogin(); return; }
+    // نجحنا، صفر عداد الحلقة
+    sessionStorage.removeItem('adminRedirectCount');
+    sessionStorage.removeItem('autoRedirectCount');
+  }catch(e){
+    // غلطة شبكة مش معناها انك مش أدمن، متطردكش، اعرض رسالة وحاول تاني
+    showPop('err','مشكلة في الاتصال','مش قادر اوصل للسيرفر، اتأكد من النت ودوس تم عشان نحاول تاني',()=>{ checkAdmin(); });
+    return;
+  }
+  loadAll();
+}
+async function logoutAdmin(){ let t=getToken(); if(t){ try{ await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}); }catch(e){} } sessionStorage.clear(); location.href='index.html'}
+function goMenu(){
+  document.getElementById('menu').classList.remove('hidden');
+  document.getElementById('pages').classList.add('hidden');
+  ['boxCharge','boxActivate','boxWithdraw','boxUsers'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+}
+function showTab(t){
+  document.getElementById('menu').classList.add('hidden');
+  document.getElementById('pages').classList.remove('hidden');
+  let map={charge:'boxCharge',activate:'boxActivate',withdraw:'boxWithdraw',users:'boxUsers'};
+  ['boxCharge','boxActivate','boxWithdraw','boxUsers'].forEach(id=>document.getElementById(id).classList.toggle('hidden', id!==map[t]));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+let depositsList=[], ordersList=[], withdrawalsList=[], usersList=[];
+async function loadAll(){
+  try{ depositsList=await callRpc('list_all_deposits_secure',{}); if(!Array.isArray(depositsList)) depositsList=[]; }catch(e){ depositsList=[]; }
+  try{ ordersList=await callRpc('list_all_orders_secure',{}); if(!Array.isArray(ordersList)) ordersList=[]; }catch(e){ ordersList=[]; }
+  try{ withdrawalsList=await callRpc('list_all_withdrawals_secure',{}); if(!Array.isArray(withdrawalsList)) withdrawalsList=[]; }catch(e){ withdrawalsList=[]; }
+  await loadUsers();
+  renderCharge(); renderActive(); renderWithdraw(); renderUsers();
+}
+async function loadUsers(){
+  try{
+    let d=await callRpc('list_all_users_secure',{});
+    if(Array.isArray(d)){ usersList=d; return; }
+  }catch(e){}
+  usersList=[];
+}
+function renderUsers(){
+  let q=(document.getElementById('searchUser').value||'').trim();
+  let list=(usersList||[]).filter(u=>{ if(!q) return true; return (u.name||'').includes(q) || (u.phone||'').includes(q); });
+  document.getElementById('countUsers').innerText=list.length;
+  document.getElementById('cUsers').innerText='('+ (usersList||[]).length +')';
+  if(!list.length){ document.getElementById('listUsers').innerHTML='<p style="text-align:center;color:#8899b0;padding:20px">لسه مفيش مستخدمين</p>'; return; }
+  document.getElementById('listUsers').innerHTML=list.map(u=>{ return '<div class="req"><b>'+esc(u.name||'بدون اسم')+'</b><p>'+esc(u.phone||'')+'<br>'+esc(u.gov||' - ')+'<br>الرصيد: <span class="userBal">'+esc(u.balance||0)+' جنيه</span><br>'+(u.created_at?esc(new Date(u.created_at).toLocaleString('ar-EG')):'')+'</p><button class="waBtn" onclick="chatUser(\''+esc(u.phone)+'\')">كلم العميل واتساب</button></div>'; }).join('');
+}
+async function chatUser(phone){ await sendWhatsApp(phone,'اهلا بيك في موقعنا، '); }
+function renderCharge(){
+  let charge=depositsList||[];
+  document.getElementById('countCharge').innerText=charge.length;
+  document.getElementById('cCharge').innerText='('+charge.length+')';
+  if(!charge.length){ document.getElementById('listCharge').innerHTML='<p style="text-align:center;color:#8899b0;padding:20px">لسه مفيش طلبات شحن</p>'; return; }
+  document.getElementById('listCharge').innerHTML=charge.map(d=>{
+    let badge=d.status==='approved'?'<span class="badge done">تم التأكيد</span>':d.status==='rejected'?'<span class="badge no">مرفوض</span>':'<span class="badge wait">معلق - مستنيك</span>';
+    let shot=esc(d.receipt_url||'');
+    let shotHtml=shot?'<img class="shotImg" src="'+shot+'">':'';
+    let btns=d.status==='pending'?'<div class="row"><button class="btnGreen" onclick="approveDeposit(\''+esc(d.id)+'\')">تأكيد</button><button class="btnRed" onclick="rejectDeposit(\''+esc(d.id)+'\')">رفض</button></div><button class="waBtn" onclick="chatDeposit(\''+esc(d.id)+'\')">كلم العميل واتساب</button>':'';
+    let methodName=d.method==='vodafone_cash'?'فودافون كاش':d.method==='etisalat_cash'?'اتصالات كاش':d.method==='instapay'?'انستا باي':esc(d.method);
+    return '<div class="req"><b>شحن رصيد - '+esc(d.amount)+' جنيه</b> '+badge+'<p>رقم العميل: '+esc(d.sender_phone)+'<br>طريقة الدفع: '+methodName+'<br>رقم اللي حوّل منه: '+esc(d.sender_phone||'')+'<br>'+esc(new Date(d.created_at).toLocaleString('ar-EG'))+'</p>'+shotHtml+btns+'</div>';
+  }).join('');
+}
+function renderActive(){
+  let list=ordersList||[];
+  document.getElementById('countActive').innerText=list.length;
+  document.getElementById('cActive').innerText='('+list.length+')';
+  if(!list.length){ document.getElementById('listActive').innerHTML='<p style="text-align:center;color:#8899b0;padding:20px">لسه مفيش طلبات تفعيل</p>'; return; }
+  document.getElementById('listActive').innerHTML=list.map(r=>{
+    let badge=r.status==='approved'?'<span class="badge done">تم التأكيد</span>':r.status==='rejected'?'<span class="badge no">مرفوض</span>':'<span class="badge wait">معلق - مستنيك</span>';
+    let btns=r.status==='pending'?'<div class="row"><button class="btnGreen" onclick="approveReq(\''+esc(r.id)+'\')">تأكيد</button><button class="btnRed" onclick="rejectReq(\''+esc(r.id)+'\')">رفض</button></div><button class="waBtn" onclick="chatReq(\''+esc(r.id)+'\')">كلم العميل واتساب</button>':'';
+    return '<div class="req"><b>تفعيل - '+esc(r.price||r.amount||'')+' جنيه</b> '+badge+'<p>'+esc(r.customer_name||r.user_name||'عميل')+'<br>رقم العميل: '+esc(r.phone||r.user_phone||'')+'<br>الباقة: '+esc(r.product||r.package_name||'')+'<br>'+esc(new Date(r.created_at).toLocaleString('ar-EG'))+'</p>'+btns+'</div>';
+  }).join('');
+}
+function renderWithdraw(){
+  let list=withdrawalsList||[];
+  document.getElementById('countWithdraw').innerText=list.length;
+  document.getElementById('cWithdraw').innerText='('+list.length+')';
+  if(!list.length){ document.getElementById('listWithdraw').innerHTML='<p style="text-align:center;color:#8899b0;padding:20px">لسه مفيش طلبات سحب</p>'; return; }
+  document.getElementById('listWithdraw').innerHTML=list.map(w=>{
+    let badge=w.status==='approved'?'<span class="badge done">تم التأكيد</span>':w.status==='rejected'?'<span class="badge no">مرفوض</span>':'<span class="badge wait">معلق - مستنيك</span>';
+    let btns=w.status==='pending'?'<div class="row"><button class="btnGreen" onclick="approveWithdraw(\''+esc(w.id)+'\')">تأكيد</button><button class="btnRed" onclick="rejectWithdraw(\''+esc(w.id)+'\')">رفض</button></div><button class="waBtn" onclick="chatWithdraw(\''+esc(w.id)+'\')">كلم العميل واتساب</button>':'';
+    return '<div class="req"><b>سحب - '+esc(w.amount)+' جنيه</b> '+badge+'<p>رقم العميل: '+esc(w.to_phone)+'<br>المحفظة: '+esc(w.to_phone||'')+'<br>المبلغ: '+esc(w.amount)+' ج<br>'+esc(new Date(w.created_at).toLocaleString('ar-EG'))+'</p>'+btns+'</div>';
+  }).join('');
+}
+async function approveDeposit(id){
+  showConfirm('تأكيد الشحن؟','تأكيد الشحن ده؟ الرصيد هيزيد اوتوماتيك للعميل.',async()=>{
+    try{
+      let txt=await callRpc('approve_deposit',{p_id:id});
+      if(txt==='already_processed'){ showPop('err','اتأكد قبل كده','الطلب ده اتأكد قبل كده',()=>loadAll()); return; }
+      let d=depositsList.find(x=>x.id==id);
+      if(d) await sendWhatsAppAuto(d.sender_phone,'تم تأكيد طلب الإيداع وتم اضافه الرصيد في حسابك بنجاح '+d.amount+' جنية\nشكرا لصبرك.\n\n'+SITE);
+      showPop('ok','تم التأكيد','تم التأكيد والرصيد اتضاف بنجاح',()=>loadAll());
+    }catch(e){ showPop('err','خطأ','حصل خطأ في التأكيد: '+e.message); }
+  });
+}
+async function rejectDeposit(id){
+  showConfirm('رفض الطلب؟','متأكد ترفض طلب الشحن ده؟',async()=>{
+    try{
+      await callRpc('reject_deposit',{p_id:id});
+      let d=depositsList.find(x=>x.id==id);
+      if(d) await sendWhatsAppAuto(d.sender_phone,'للأسف تم رفض طلب الشحن\nالمبلغ: '+d.amount+' جنيه\nيرجي التواصل مع الادمن\n\n'+SITE);
+      showPop('err','تم الرفض','تم رفض طلب الشحن',()=>loadAll());
+    }catch(e){ showPop('err','خطأ','حصل خطأ في الرفض'); }
+  },true);
+}
+async function chatDeposit(id){ let d=depositsList.find(x=>x.id==id); if(!d)return; await sendWhatsApp(d.sender_phone,'اهلا بيك، بخصوص طلب شحن '+d.amount+' جنيه، '); }
+async function approveReq(id){
+  showConfirm('تأكيد التفعيل؟','تأكيد تفعيل الباقة دي؟',async()=>{
+    try{
+      await callRpc('approve_order',{p_id:id});
+      let o=ordersList.find(x=>x.id==id);
+      if(o) await sendWhatsAppAuto(o.phone||o.user_phone,'تم تأكيد تفعيل الباقة\nالباقة: '+((o.product||o.package_name)||'')+'\nالمبلغ: '+(o.price||o.amount)+' جنيه\n\n'+SITE);
+      showPop('ok','تم التأكيد','تم تأكيد تفعيل الباقة بنجاح',()=>loadAll());
+    }catch(e){ showPop('err','خطأ','حصل خطأ في التأكيد'); }
+  });
+}
+async function rejectReq(id){
+  showConfirm('رفض الطلب؟','متأكد ترفض طلب التفعيل ده؟',async()=>{
+    try{
+      await callRpc('reject_order',{p_id:id});
+      let o=ordersList.find(x=>x.id==id);
+      if(o) await sendWhatsAppAuto(o.phone||o.user_phone,'للأسف تم رفض طلب تفعيل الباقة\nالباقة: '+((o.product||o.package_name)||'')+'\nالمبلغ: '+(o.price||o.amount)+' جنيه\n\n'+SITE);
+      showPop('err','تم الرفض','تم رفض طلب التفعيل',()=>loadAll());
+    }catch(e){ showPop('err','خطأ','حصل خطأ في الرفض'); }
+  },true);
+}
+async function chatReq(id){let o=ordersList.find(x=>x.id==id);if(!o)return;await sendWhatsApp(o.phone||o.user_phone,'اهلا بيك، بخصوص طلبك '+(o.price||o.amount)+' جنيه، ')}
+async function approveWithdraw(id){
+  showConfirm('تأكيد السحب؟','تأكيد السحب ده؟',async()=>{
+    try{
+      let txt=await callRpc('approve_withdrawal',{p_id:id});
+      if(txt==='already_processed'){ showPop('err','اتأكد قبل كده','الطلب ده اتأكد قبل كده',()=>loadAll()); return; }
+      if(txt==='insufficient'){ showPop('err','رصيد غير كافي','رصيد العميل مش كافي للسحب'); return; }
+      let w=withdrawalsList.find(x=>x.id==id);
+      if(w) await sendWhatsAppAuto(w.to_phone,'تم تأكيد طلب السحب وتم ارسال '+w.amount+' جنية الي الرقم '+w.to_phone+'\nشكرا لصبرك.\n\n'+SITE);
+      showPop('ok','تم التأكيد','تم التأكيد بنجاح',()=>loadAll());
+    }catch(e){ showPop('err','خطأ','حصل خطأ في التأكيد: '+e.message); }
+  });
+}
+async function rejectWithdraw(id){
+  showConfirm('رفض السحب؟','متأكد ترفض طلب السحب ده؟ الرصيد هيرجع للعميل.',async()=>{
+    try{
+      await callRpc('reject_withdrawal',{p_id:id});
+      let w=withdrawalsList.find(x=>x.id==id);
+      if(w) await sendWhatsAppAuto(w.to_phone,'للأسف تم رفض طلب السحب\nالمبلغ: '+w.amount+' جنيه\nتم ارجاع الرصيد لحسابك\n\n'+SITE);
+      showPop('err','تم الرفض','تم رفض طلب السحب ورجع الرصيد',()=>loadAll());
+    }catch(e){ showPop('err','خطأ','حصل خطأ في الرفض'); }
+  },true);
+}
+async function chatWithdraw(id){ let w=withdrawalsList.find(x=>x.id==id); if(!w)return; await sendWhatsApp(w.to_phone,'اهلا بيك، بخصوص طلب سحب '+w.amount+' جنيه، '); }
+checkAdmin();
+</script></body></html>
