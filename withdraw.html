@@ -103,22 +103,46 @@ input:focus{border-color:#d8b56d}
 const SB_URL="https://pmclqzwwbednvytijrsh.supabase.co";
 const SB_KEY="sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
 function getToken(){ return sessionStorage.getItem('sb_token') || ''; }
-function authHeaders(){ let t=getToken(); return {apikey:SB_KEY, Authorization:'Bearer '+(t||SB_KEY), 'Content-Type':'application/json'}; }
-let myAmt=0, myFee=0, myNet=0, bal=0, myHistory=[], histFilter='all';
+function authHeaders(){ return {apikey:SB_KEY, Authorization:'Bearer '+getToken(), 'Content-Type':'application/json'}; }
+async function tryRefreshToken(){
+  let rt=sessionStorage.getItem('sb_refresh_token');
+  if(!rt) return null;
+  try{
+    let r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
+    let j=await r.json();
+    if(r.ok && j.access_token){
+      sessionStorage.setItem('sb_token',j.access_token);
+      if(j.refresh_token) sessionStorage.setItem('sb_refresh_token',j.refresh_token);
+      return j.access_token;
+    }
+  }catch(e){}
+  return null;
+}
+let myAmt=0, myFee=0, myNet=0, bal=0, myHistory=[], histFilter='all', isSending=false;
 async function doLogout(){ let t=getToken(); if(t){ try{ await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}); }catch(e){} } sessionStorage.clear(); location.href='index.html'}
 function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function showErr(title,msg){ document.getElementById('errTitle').innerText=title; document.getElementById('errMsg').innerText=msg; document.getElementById('errOv').classList.add('show'); }
 function closeErr(){ document.getElementById('errOv').classList.remove('show'); }
 async function callRpc(name,body){
   let r=await fetch(SB_URL+"/rest/v1/rpc/"+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body||{})});
+  if(!r.ok){
+    let nt=await tryRefreshToken();
+    if(nt) r=await fetch(SB_URL+"/rest/v1/rpc/"+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body||{})});
+  }
   if(!r.ok) throw new Error(await r.text());
-  return r.json().catch(()=>null);
+  let j=await r.json().catch(()=>null);
+  if(Array.isArray(j)){
+    if(name.startsWith('list_')) return j;
+    return j[0] ?? null;
+  }
+  if(j && typeof j==='object' && 'result' in j) return j.result;
+  return j;
 }
+async function callRpcSafe(name,body){ try{ return await callRpc(name,body); }catch(e){ return null; } }
 async function loadBal(){
-  try{
-    let v=await callRpc('get_balance_secure',{});
-    if(typeof v==='number'){ bal=v; document.getElementById('balTxt').innerText=bal.toFixed(2); updateFormState(); }
-  }catch(e){}
+  let v=await callRpcSafe('get_balance_secure',{});
+  if(typeof v==='number'){ bal=v; document.getElementById('balTxt').innerText=bal.toFixed(2); updateFormState(); }
+  else if(v && typeof v.balance==='number'){ bal=v.balance; document.getElementById('balTxt').innerText=bal.toFixed(2); updateFormState(); }
 }
 function updateFormState(){
   let hasBal = bal>=50;
@@ -167,17 +191,22 @@ function calcFee(){
   myAmt=a; myFee=0; myNet=a;
 }
 async function requestWithdraw(){
+  if(isSending) return;
   let a=parseFloat(document.getElementById('amt').value);
   let w=document.getElementById('wallet').value.trim();
   if(!a||a<50||a>500){ showErr('مبلغ غلط','المبلغ من 50 لـ 500 جنيه'); return; }
+  await loadBal();
   if(a>bal){ showErr('رصيد غير كافي','رصيدك مش كفاية للسحب ده'); return; }
   if(!/^01[0-9]{9}$/.test(w)){ showErr('رقم غلط','اكتب رقم المحفظة 11 رقم وبيبدأ بـ 01'); return; }
   calcFee();
   if(!confirm('متأكد تسحب '+myAmt+' ج على محفظة '+w+' ؟')) return;
+  isSending=true;
+  let btn=document.getElementById('reqBtn'); btn.disabled=true;
   document.getElementById('loadOv').classList.add('show');
   try{
     let ok=await callRpc('create_withdrawal_secure',{p_amount:myAmt,p_wallet:w,p_fee:0,p_net:myAmt});
-    if(!ok) throw new Error('الرصيد غير كافي');
+    if(ok===false || ok===null) throw new Error('الرصيد غير كافي أو الطلب مرفوض من السيرفر');
+    if(typeof ok==='object' && ok!==null && 'success' in ok && !ok.success) throw new Error('الرصيد غير كافي أو الطلب مرفوض من السيرفر');
     document.getElementById('loadOv').classList.remove('show');
     document.getElementById('okTitle').innerText='تم انشاء طلب السحب';
     document.getElementById('okMsg').innerText='تم انشاء طلب سحب '+myAmt+' ج على محفظة '+w+' وجاري المراجعة، وهيتم التنفيذ خلال 48 ساعة عمل.';
@@ -186,18 +215,18 @@ async function requestWithdraw(){
   }catch(e){
     document.getElementById('loadOv').classList.remove('show');
     showErr('حصل خطأ','حصل خطأ، حاول تاني - '+e.message);
+  } finally {
+    isSending=false;
+    btn.disabled=false;
   }
 }
 async function checkNotifDot(){
-  try{
-    let r=await fetch(SB_URL+"/rest/v1/rpc/get_unread_count_secure",{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
-    let c=await r.json();
-    let dot=document.getElementById('notifDot');
-    if(!dot) return;
-    c=typeof c==='number'?c:0;
-    if(c>0){ dot.style.display='flex'; dot.innerText = c>99 ? '99+' : String(c); }
-    else { dot.style.display='none'; }
-  }catch(e){}
+  let c=await callRpcSafe('get_unread_count_secure',{});
+  let dot=document.getElementById('notifDot');
+  if(!dot) return;
+  c=typeof c==='number'?c:0;
+  if(c>0){ dot.style.display='flex'; dot.innerText = c>99 ? '99+' : String(c); }
+  else { dot.style.display='none'; }
 }
 checkNotifDot();
 setInterval(checkNotifDot, 30000);

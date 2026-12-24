@@ -4,44 +4,83 @@
 body{min-height:100vh;padding:12px 14px 130px;background:radial-gradient(circle at 15% 15%,#263752 0,transparent 34%),radial-gradient(circle at 90% 85%,#263044 0,transparent 30%),linear-gradient(135deg,#0b1220,#142137 55%,#0c1524);color:#f7f3e9}
 .top{display:flex;justify-content:space-between;align-items:center;padding:6px 2px 12px;max-width:420px;margin:0 auto}
 .top .phone{background:rgba(255,255,255,.06);border:1px solid rgba(216,181,109,.25);border-radius:20px;padding:7px 12px;font-weight:800;font-size:14px;display:flex;gap:6px;align-items:center;direction:ltr;color:#f0d69a}
+.top .phone svg{width:16px;height:16px}
 .top .brand{text-align:left;font-weight:800;font-size:13px;line-height:1.3;color:#fff}.top .brand small{color:#8899b0;font-size:11px}
 .back{max-width:420px;margin:0 auto;padding:0 4px;color:#aab4c3;font-size:13px;cursor:pointer}
 .list{max-width:420px;margin:14px auto;padding:0 4px;text-align:center}
-.list img{width:100%;border-radius:16px;border:1px solid rgba(216,181,109,.25)}
 .list p{color:#8899b0;margin-top:10px}
+.soonBox{width:100%;border-radius:16px;border:1px solid rgba(216,181,109,.25);background:linear-gradient(135deg,#e60000,#b00000);padding:34px 16px;overflow:hidden}
+.soonBox svg{width:100%;max-width:320px;height:auto;display:block;margin:0 auto}
 .nav{position:fixed;bottom:14px;left:12px;right:12px;background:#1a2a44;border:1px solid rgba(216,181,109,.25);border-radius:28px;display:flex;justify-content:space-between;align-items:center;padding:8px;max-width:420px;margin:0 auto;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:50}
 .nav button,.nav a{flex:1;border:none;background:transparent;text-decoration:none;cursor:pointer;text-align:center;padding:8px 2px;border-radius:20px;color:#8899b0;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.nav button svg,.nav a svg{width:22px;height:22px}
 .nav .active{background:rgba(216,181,109,.15);color:#f0d69a}
 .notifDot{position:absolute;top:2px;left:50%;margin-left:2px;min-width:19px;height:19px;padding:0 5px;background:#dc2626;color:#fff;border-radius:20px;border:2px solid #1a2a44;display:none;align-items:center;justify-content:center;font-size:11px;font-weight:900;line-height:1}
 </style></head><body>
-<script>if(location.protocol==='http:'){location.replace('https://'+location.host+location.pathname+location.search);} if(sessionStorage.getItem('isLogged')!=='1'){location.href='index.html'}</script>
-<div class="top"><div class="phone">👤 <span id="phoneTxt">-</span></div><div class="brand">⚡ خدماتك<br><small>بسهولة</small></div></div>
+<script>if(location.protocol==='http:'){location.replace('https://'+location.host+location.pathname+location.search);} if(sessionStorage.getItem('isLogged')!=='1' || !sessionStorage.getItem('sb_token')){location.href='index.html'}</script>
+<div class="top"><div class="phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> <span id="phoneTxt">-</span></div><div class="brand">خدماتك<br><small>بسهولة</small></div></div>
 <div class="back" onclick="location.href='home.html'">‹ رجوع للرئيسية</div>
-<div class="list"><img src="vodafone-soon.jpg"><p>قريباً باقات فودافون</p></div>
+<div class="list">
+<div class="soonBox">
+<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vodafone Soon">
+  <circle cx="160" cy="72" r="52" fill="none" stroke="#fff" stroke-width="10"/>
+  <circle cx="178" cy="58" r="22" fill="#fff"/>
+  <text x="160" y="150" text-anchor="middle" font-family="Segoe UI, Arial" font-size="22" font-weight="800" fill="#fff">قريباً باقات فودافون</text>
+</svg>
+</div>
+<p>قريباً باقات فودافون</p>
+</div>
 <div class="nav">
-<a href="home.html">🏠<span>الرئيسية</span></a>
-<a href="notifications.html"><span class="notifDot" id="notifDot"></span>🔔<span>الإشعارات</span></a>
-<a href="account.html">👤<span>صفحتي</span></a>
-<button onclick="doLogout()" style="color:#fca5a5">↩️<span>خروج</span></button>
+<a href="home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>الرئيسية</span></a>
+<a href="notifications.html"><span class="notifDot" id="notifDot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>الإشعارات</span></a>
+<a href="account.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>صفحتي</span></a>
+<button onclick="doLogout()" style="color:#fca5a5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>خروج</span></button>
 </div>
 <script>
 const SB_URL="https://pmclqzwwbednvytijrsh.supabase.co";
 const SB_KEY="sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
 function getToken(){ return sessionStorage.getItem('sb_token') || ''; }
-function authHeaders(){ let t=getToken(); return {apikey:SB_KEY, Authorization:'Bearer '+(t||SB_KEY), 'Content-Type':'application/json'}; }
-async function doLogout(){ let t=getToken(); if(t){ try{ await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}); }catch(e){} } sessionStorage.clear();localStorage.removeItem('clientPhone');localStorage.removeItem('clientName');localStorage.removeItem('userPhone');localStorage.removeItem('userName');localStorage.removeItem('clientGov');location.href='index.html'}
-document.getElementById('phoneTxt').innerText=sessionStorage.getItem('clientPhone')||localStorage.getItem('clientPhone')||'-';
-async function checkNotifDot(){
+function authHeaders(){ return {apikey:SB_KEY, Authorization:'Bearer '+getToken(), 'Content-Type':'application/json'}; }
+async function tryRefreshToken(){
+  let rt=sessionStorage.getItem('sb_refresh_token');
+  if(!rt) return null;
   try{
-    let r=await fetch(SB_URL+"/rest/v1/rpc/get_unread_count_secure",{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
-    let c=await r.json();
-    let dot=document.getElementById('notifDot');
-    if(!dot) return;
-    c=typeof c==='number'?c:0;
-    if(c>0){ dot.style.display='flex'; dot.innerText = c>99 ? '99+' : String(c); }
-    else { dot.style.display='none'; }
+    let r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
+    let j=await r.json();
+    if(r.ok && j.access_token){
+      sessionStorage.setItem('sb_token',j.access_token);
+      if(j.refresh_token) sessionStorage.setItem('sb_refresh_token',j.refresh_token);
+      return j.access_token;
+    }
   }catch(e){}
+  return null;
 }
-checkNotifDot();
-setInterval(checkNotifDot, 30000);
+async function callRpc(name,body){
+  let r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body||{})});
+  if(!r.ok){
+    let nt=await tryRefreshToken();
+    if(nt) r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body||{})});
+  }
+  if(!r.ok) return null;
+  let j=await r.json().catch(()=>null);
+  if(Array.isArray(j)) return j[0] ?? null;
+  if(j && typeof j==='object' && ('result' in j || 'count' in j)) return j.result ?? j.count;
+  return j;
+}
+async function doLogout(){ let t=getToken(); if(t){ try{ await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}); }catch(e){} } sessionStorage.clear();localStorage.removeItem('clientPhone');localStorage.removeItem('clientName');localStorage.removeItem('userPhone');localStorage.removeItem('userName');localStorage.removeItem('clientGov');location.href='index.html'}
+async function checkNotifDot(){
+  let c=await callRpc('get_unread_count_secure',{});
+  let dot=document.getElementById('notifDot');
+  if(!dot) return;
+  c=typeof c==='number'?c:0;
+  if(c>0){ dot.style.display='flex'; dot.innerText = c>99 ? '99+' : String(c); }
+  else { dot.style.display='none'; }
+}
+(async()=>{
+  let p=await callRpc('get_my_profile_secure',{});
+  if(!p || !p.phone){ sessionStorage.clear(); location.href='index.html'; return; }
+  document.getElementById('phoneTxt').innerText=p.phone;
+  checkNotifDot();
+  setInterval(checkNotifDot, 30000);
+})();
 </script></body></html>

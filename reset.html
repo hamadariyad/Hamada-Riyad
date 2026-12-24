@@ -54,6 +54,11 @@ let myPhone='', nextStep=2, verifyFails=0, otpVerified=false, verifiedCode='';
 const SUPA_URL = "https://pmclqzwwbednvytijrsh.supabase.co";
 const SUPA_KEY = "sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
 document.getElementById('dateNow').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',year:'numeric'})+' - '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+function unwrapBool(v){
+  if(Array.isArray(v)) v=v[0];
+  if(typeof v==='object' && v!==null) return v.exists ?? v.result ?? v.is_valid ?? v.verify_otp_secure ?? v.check_phone_exists_secure ?? v.success ?? false;
+  return v;
+}
 function showLoad(t){document.getElementById('loadTxt').innerText=t;document.getElementById('loadOv').classList.add('show')}
 function hideLoad(){document.getElementById('loadOv').classList.remove('show')}
 function showOk(title,msg,step){document.getElementById('okTitle').innerText=title;document.getElementById('okMsg').innerText=msg;document.getElementById('okOv').classList.add('show');nextStep=step}
@@ -66,7 +71,7 @@ async function sendCode(isResend){
   if(!isResend){
     try{
       let chk=await fetch(SUPA_URL+'/rest/v1/rpc/check_phone_exists_secure',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_phone:ph})});
-      let exists=await chk.json();
+      let exists=unwrapBool(await chk.json());
       if(exists!==true){ document.getElementById('notFound').style.display='block'; return; }
     }catch(e){}
   }
@@ -83,7 +88,7 @@ async function verify(){
   showLoad('جاري التحقق من الكود...');
   try{
     let r=await fetch(SUPA_URL+'/rest/v1/rpc/verify_otp_secure',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_phone:myPhone,p_code:c})});
-    let ok=await r.json();
+    let ok=unwrapBool(await r.json());
     hideLoad();
     if(ok!==true){ verifyFails++; if(verifyFails>=3){ alert('جربت 3 مرات غلط، اطلب كود جديد'); document.getElementById('s2').classList.remove('active'); document.getElementById('s1').classList.add('active'); document.getElementById('prog').style.width='33%'; return; } alert('الكود غلط، اتأكد وحاول تاني'); return; }
     otpVerified=true; verifiedCode=c;
@@ -97,7 +102,6 @@ async function changePass(){
   if(!myPhone || !otpVerified){alert('اتحقق من الكود الاول');return;}
   showLoad('جاري تغيير كلمة المرور...');
   try{
-    // تغيير كلمة السر عن طريق Edge Function فقط - مفيش SQL بياخد باسورد plain
     let er = await fetch(SUPA_URL + '/functions/v1/reset-auth-password',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({phone:myPhone,new_pass:a,code:verifiedCode})});
     if(!er.ok) throw new Error('فشل تغيير كلمة المرور من السيرفر');
     hideLoad();

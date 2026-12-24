@@ -91,9 +91,30 @@ document.getElementById("resultModal").addEventListener("click",e=>{if(e.target=
 let failCount=parseInt(sessionStorage.getItem('loginFails')||'0');
 let lockUntil=parseInt(sessionStorage.getItem('loginLock')||'0');
 function isLocked(){if(Date.now()<lockUntil){return Math.ceil((lockUntil-Date.now())/1000);}return 0;}
+async function tryRefreshToken(){
+  let rt=sessionStorage.getItem('sb_refresh_token');
+  if(!rt) return null;
+  try{
+    let r=await fetch(SUPA_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
+    let j=await r.json();
+    if(r.ok && j.access_token){
+      sessionStorage.setItem('sb_token',j.access_token);
+      if(j.refresh_token) sessionStorage.setItem('sb_refresh_token',j.refresh_token);
+      return j.access_token;
+    }
+  }catch(e){}
+  return null;
+}
 async function fetchProfileWithToken(token){
   try{
     let pr=await fetch(SUPA_URL+'/rest/v1/rpc/get_my_profile_secure',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({})});
+    if(!pr.ok){
+      let nt=await tryRefreshToken();
+      if(nt && nt!==token){
+        pr=await fetch(SUPA_URL+'/rest/v1/rpc/get_my_profile_secure',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+nt,'Content-Type':'application/json'},body:JSON.stringify({})});
+        if(!pr.ok) return null;
+      } else return null;
+    }
     let p=await pr.json();
     if(Array.isArray(p)) p=p[0];
     if(p && p.phone) return p;
@@ -138,8 +159,14 @@ document.getElementById("loginForm").addEventListener("submit",doLogin);
 (async()=>{
   if(sessionStorage.getItem('isLogged')==='1' && sessionStorage.getItem('sb_token')){
     let prof=await fetchProfileWithToken(sessionStorage.getItem('sb_token'));
-    if(prof && prof.is_admin) location.href='admin.html';
-    else location.href='home.html';
+    if(prof){
+      if(prof.is_admin) location.href='admin.html';
+      else location.href='home.html';
+    } else {
+      sessionStorage.removeItem('isLogged');
+      sessionStorage.removeItem('sb_token');
+      sessionStorage.removeItem('sb_refresh_token');
+    }
   }
 })();
 </script>

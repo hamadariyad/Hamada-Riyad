@@ -60,18 +60,12 @@ body{min-height:100vh;padding:12px 14px 150px;background:#0a1428;color:#f7f3e9}
 .logoutBox .row{display:flex;gap:10px;margin-top:16px}
 .logoutBox .row button{flex:1;padding:12px;border-radius:12px;border:none;font-weight:800;cursor:pointer;font-size:14px}
 .logoutBox .yes{background:#ef4444;color:#fff}.logoutBox .no{background:#e2e8f0;color:#172235}
-</style><style id="footerFix">
-body{padding-bottom:110px !important;}
-.brandFooter{position:relative !important; margin-top:24px !important; padding:14px 14px 96px 14px !important; display:flex !important; justify-content:space-between !important; align-items:center !important; direction:ltr !important; text-align:left !important; z-index:1 !important;}
-.brandFooter b{order:1; text-align:left;}
-.brandFooter span{order:2; text-align:right; opacity:.7;}
-</style>
-</head><body>
+</style></head><body>
 <script>
 if(location.protocol==='http:'){location.replace('https://'+location.host+location.pathname+location.search);}
 if(sessionStorage.getItem('isLogged')!=='1' || !sessionStorage.getItem('sb_token')){location.href='index.html'}
 </script>
-<div class="top"><div class="userRight"><div class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><small>أهلاً بك،</small><b><span id="nameTxt">Hamada Riyad</span></b><span id="phoneTxt"><span id="phoneNum">01558825533</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span></div></div><div class="bellBtn" onclick="location.href='notifications.html'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="bellDot" id="bellDot"></span></div></div>
+<div class="top"><div class="userRight"><div class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><small>أهلاً بك،</small><b><span id="nameTxt">أهلاً بيك</span></b><span id="phoneTxt"><span id="phoneNum">-</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span></div></div><div class="bellBtn" onclick="location.href='notifications.html'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="bellDot" id="bellDot"></span></div></div>
 <div class="hero"><div class="heroTop"><div class="heroRight"><span>رصيد المحفظة</span><div class="bal"><b id="balTxt">0.00</b><i>ج.م</i></div><button onclick="location.href='recharge.html'">اشحن محفظتك + <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div><div class="heroLeft"><div class="hideRow" onclick="toggleBal()"><span id="eyeOn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span><span id="eyeOff" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></span> <span id="hideTxt">إخفاء</span></div><div class="walletIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></div></div></div></div>
 <div class="sec"><h3>خدماتنا</h3><p>اختر الخدمة اللي محتاجها</p></div>
 <div class="grid">
@@ -93,7 +87,35 @@ const SUPA_URL = "https://pmclqzwwbednvytijrsh.supabase.co";
 const SB_URL = SUPA_URL;
 const SUPA_KEY = "sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
 function getToken(){ return sessionStorage.getItem('sb_token') || ''; }
-function authHeaders(){ let t=getToken(); return {apikey:SUPA_KEY, Authorization:'Bearer '+(t||SUPA_KEY), 'Content-Type':'application/json'}; }
+function authHeaders(){ let t=getToken(); return {apikey:SUPA_KEY, Authorization:'Bearer '+t, 'Content-Type':'application/json'}; }
+async function tryRefreshToken(){
+  let rt=sessionStorage.getItem('sb_refresh_token');
+  if(!rt) return null;
+  try{
+    let r=await fetch(SUPA_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
+    let j=await r.json();
+    if(r.ok && j.access_token){
+      sessionStorage.setItem('sb_token',j.access_token);
+      if(j.refresh_token) sessionStorage.setItem('sb_refresh_token',j.refresh_token);
+      return j.access_token;
+    }
+  }catch(e){}
+  return null;
+}
+async function callRpc(name,body){
+  let r=await fetch(SUPA_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body||{})});
+  if(!r.ok){
+    let nt=await tryRefreshToken();
+    if(nt){
+      r=await fetch(SUPA_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body||{})});
+    }
+  }
+  if(!r.ok) return null;
+  let j=await r.json().catch(()=>null);
+  if(Array.isArray(j)) return j[0] ?? null;
+  if(j && typeof j==='object' && ('result' in j || 'balance' in j || 'count' in j)) return j.result ?? j.balance ?? j.count;
+  return j;
+}
 function showPopup(title,msg){document.getElementById('popupTitle').innerText=title;document.getElementById('popupMsg').innerText=msg||'';document.getElementById('popupOverlay').style.display='flex';}
 function closePopup(){document.getElementById('popupOverlay').style.display='none';}
 function openLogout(){document.getElementById('logoutOverlay').classList.add('show');}
@@ -110,17 +132,28 @@ let bal=0;let hidden=false;
 function renderBal(){let el=document.getElementById('balTxt');el.innerText=hidden?'****':bal.toLocaleString('en-US',{minimumFractionDigits:2});document.getElementById('eyeOn').style.display=hidden?'none':'block';document.getElementById('eyeOff').style.display=hidden?'block':'none';document.getElementById('hideTxt').innerText=hidden?'إظهار':'إخفاء';}
 function toggleBal(){hidden=!hidden;renderBal()}renderBal();
 async function loadProfile(){
-  try{
-    let r=await fetch(SUPA_URL+'/rest/v1/rpc/get_my_profile_secure',{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
-    let p=await r.json(); if(Array.isArray(p)){p=p[0]||{}}
-    let nm=p.name||p.full_name||p.fullName||p.username; if(nm){ document.getElementById('nameTxt').innerText=nm; }
-    document.getElementById('phoneNum').innerText='01558825533';
-    if(p && typeof p.balance==='number'){ bal=p.balance; renderBal(); }
-    else { loadBal(); }
-  }catch(e){ loadBal(); }
+  let p=await callRpc('get_my_profile_secure',{});
+  if(!p || !p.phone){
+    sessionStorage.clear();
+    location.href='index.html';
+    return;
+  }
+  if(p.name){ document.getElementById('nameTxt').innerText=p.name; }
+  if(p.phone){ document.getElementById('phoneNum').innerText=p.phone; }
+  if(typeof p.balance==='number'){ bal=p.balance; renderBal(); }
+  else { loadBal(); }
 }
-async function loadBal(){try{let r=await fetch(SUPA_URL+'/rest/v1/rpc/get_balance_secure',{method:'POST',headers:authHeaders(),body:JSON.stringify({})});let v=await r.json();if(typeof v==='number'){bal=v;renderBal();}}catch(e){}}
+async function loadBal(){
+  let v=await callRpc('get_balance_secure',{});
+  if(typeof v==='number'){bal=v;renderBal();}
+}
 loadProfile();
-async function checkNotifDot(){try{let r=await fetch(SB_URL+"/rest/v1/rpc/get_unread_count_secure",{method:'POST',headers:authHeaders(),body:JSON.stringify({})});let c=await r.json();c=typeof c==='number'?c:0;let dot=document.getElementById('notifDot');let bell=document.getElementById('bellDot');if(c>0){if(dot){dot.style.display='flex';dot.innerText=c>99?'99+':String(c);}if(bell)bell.style.display='block';}else{if(dot)dot.style.display='none';if(bell)bell.style.display='none';}}catch(e){}}
+async function checkNotifDot(){
+  let c=await callRpc('get_unread_count_secure',{});
+  c=typeof c==='number'?c:0;
+  let dot=document.getElementById('notifDot');let bell=document.getElementById('bellDot');
+  if(c>0){if(dot){dot.style.display='flex';dot.innerText=c>99?'99+':String(c);}if(bell)bell.style.display='block';}
+  else{if(dot)dot.style.display='none';if(bell)bell.style.display='none';}
+}
 checkNotifDot();setInterval(checkNotifDot,30000);
 </script></body></html>

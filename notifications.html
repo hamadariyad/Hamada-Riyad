@@ -53,13 +53,41 @@ body{min-height:100vh;padding:14px 14px 150px;background:radial-gradient(circle 
 const SB_URL="https://pmclqzwwbednvytijrsh.supabase.co";
 const SB_KEY="sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
 function getToken(){ return sessionStorage.getItem('sb_token') || ''; }
-function authHeaders(){ let t=getToken(); return {apikey:SB_KEY, Authorization:'Bearer '+(t||SB_KEY), 'Content-Type':'application/json'}; }
-async function loadPhone(){
+function authHeaders(){ return {apikey:SB_KEY, Authorization:'Bearer '+getToken(), 'Content-Type':'application/json'}; }
+async function tryRefreshToken(){
+  let rt=sessionStorage.getItem('sb_refresh_token');
+  if(!rt) return null;
   try{
-    let r=await fetch(SB_URL+'/rest/v1/rpc/get_my_profile_secure',{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
-    let p=await r.json();
-    if(p && p.phone) document.getElementById('phoneTxt').innerText=p.phone;
+    let r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
+    let j=await r.json();
+    if(r.ok && j.access_token){
+      sessionStorage.setItem('sb_token',j.access_token);
+      if(j.refresh_token) sessionStorage.setItem('sb_refresh_token',j.refresh_token);
+      return j.access_token;
+    }
   }catch(e){}
+  return null;
+}
+async function callRpc(name,body){
+  let r=await fetch(SB_URL+"/rest/v1/rpc/"+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body||{})});
+  if(!r.ok){
+    let nt=await tryRefreshToken();
+    if(nt) r=await fetch(SB_URL+"/rest/v1/rpc/"+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body||{})});
+  }
+  if(!r.ok) throw new Error(await r.text());
+  let j=await r.json().catch(()=>[]);
+  if(Array.isArray(j)){
+    if(name.startsWith('list_')) return j;
+    return j[0] ?? null;
+  }
+  if(j && typeof j==='object' && 'result' in j) return j.result;
+  return j;
+}
+async function callRpcSafe(name,body){ try{ return await callRpc(name,body); }catch(e){ return name.startsWith('list_') ? [] : null; } }
+async function loadPhone(){
+  let p=await callRpcSafe('get_my_profile_secure',{});
+  if(!p || !p.phone){ sessionStorage.clear(); location.href='index.html'; return; }
+  document.getElementById('phoneTxt').innerText=p.phone;
 }
 loadPhone();
 function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
@@ -75,50 +103,37 @@ function groupLabel(d){
   return dt.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
 }
 function fmt(d){ return new Date(d).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})+' - '+new Date(d).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}); }
-async function callRpc(name,body){
-  let r=await fetch(SB_URL+"/rest/v1/rpc/"+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body||{})});
-  if(!r.ok) throw new Error(await r.text());
-  return r.json().catch(()=>[]);
-}
 async function load(){
   let items=[];
-  try{
-    let notifs=await callRpc('list_my_notifications_secure',{});
-    if(Array.isArray(notifs)) notifs.forEach(n=>{
-      let st=(n.message||'').includes('رفض')||(n.title||'').includes('رفض')?'no':(n.message||'').includes('تم تأكيد')||(n.message||'').includes('بنجاح')?'ok':'wait';
-      items.push({date:n.created_at, st, txt:(n.title? n.title+'\n':'')+n.message});
-    });
-  }catch(e){}
-  try{
-    let deps=await callRpc('list_my_deposits_secure',{});
-    if(Array.isArray(deps)) deps.forEach(d=>{
-      let st=d.status==='approved'?'ok':d.status==='rejected'?'no':'wait';
-      let txt=d.status==='approved'?`تم تأكيد طلب الإيداع وتم اضافه الرصيد في حسابك بنجاح ${d.amount} جنية\nشكرا لصبرك و تفهمك.`
-        :d.status==='rejected'?`تم رفض طلب شحن الرصيد بمبلغ ${d.amount} جنيه، لو شايف ان ده غلط كلم الدعم`
-        :`تم إنشاء طلب شحن رصيد بقيمة ${d.amount} جنيه - جاري المراجعة`;
-      items.push({date:d.created_at, st, txt});
-    });
-  }catch(e){}
-  try{
-    let ords=await callRpc('list_my_orders_secure',{});
-    if(Array.isArray(ords)) ords.forEach(o=>{
-      let st=o.status==='approved'?'ok':o.status==='rejected'?'no':'wait';
-      let txt=o.status==='approved'?`تم تفعيل باقة ${o.package_name||''} بمبلغ ${o.amount} جنيه بنجاح`
-        :o.status==='rejected'?`تم رفض طلب تفعيل باقة ${o.package_name||''} بمبلغ ${o.amount} جنيه`
-        :`تم إنشاء طلب تفعيل باقة ${o.package_name||''} بمبلغ ${o.amount} جنيه - جاري المراجعة`;
-      items.push({date:o.created_at, st, txt});
-    });
-  }catch(e){}
-  try{
-    let wds=await callRpc('list_my_withdrawals_secure',{});
-    if(Array.isArray(wds)) wds.forEach(w=>{
-      let st=w.status==='approved'?'ok':w.status==='rejected'?'no':'wait';
-      let txt=w.status==='approved'?`تم تأكيد طلب السحب وتم ارسال ${w.amount} جنية الي الرقم ${w.wallet}\nشكرا لصبرك و تفهمك.`
-        :w.status==='rejected'?`تم رفض طلب سحب ${w.amount} جنيه`
-        :`تم إنشاء طلب سحب ${w.amount} جنيه على محفظة ${w.wallet||''} - جاري المراجعة`;
-      items.push({date:w.created_at, st, txt});
-    });
-  }catch(e){}
+  let notifs=await callRpcSafe('list_my_notifications_secure',{});
+  if(Array.isArray(notifs)) notifs.forEach(n=>{
+    let st=(n.message||'').includes('رفض')||(n.title||'').includes('رفض')?'no':(n.message||'').includes('تم تأكيد')||(n.message||'').includes('بنجاح')?'ok':'wait';
+    items.push({date:n.created_at, st, txt:(n.title? n.title+'\n':'')+n.message});
+  });
+  let deps=await callRpcSafe('list_my_deposits_secure',{});
+  if(Array.isArray(deps)) deps.forEach(d=>{
+    let st=d.status==='approved'?'ok':d.status==='rejected'?'no':'wait';
+    let txt=d.status==='approved'?`تم تأكيد طلب الإيداع وتم اضافه الرصيد في حسابك بنجاح ${d.amount} جنية\nشكرا لصبرك و تفهمك.`
+      :d.status==='rejected'?`تم رفض طلب شحن الرصيد بمبلغ ${d.amount} جنيه، لو شايف ان ده غلط كلم الدعم`
+      :`تم إنشاء طلب شحن رصيد بقيمة ${d.amount} جنيه - جاري المراجعة`;
+    items.push({date:d.created_at, st, txt});
+  });
+  let ords=await callRpcSafe('list_my_orders_secure',{});
+  if(Array.isArray(ords)) ords.forEach(o=>{
+    let st=o.status==='approved'?'ok':o.status==='rejected'?'no':'wait';
+    let txt=o.status==='approved'?`تم تفعيل باقة ${o.package_name||''} بمبلغ ${o.amount} جنيه بنجاح`
+      :o.status==='rejected'?`تم رفض طلب تفعيل باقة ${o.package_name||''} بمبلغ ${o.amount} جنيه`
+      :`تم إنشاء طلب تفعيل باقة ${o.package_name||''} بمبلغ ${o.amount} جنيه - جاري المراجعة`;
+    items.push({date:o.created_at, st, txt});
+  });
+  let wds=await callRpcSafe('list_my_withdrawals_secure',{});
+  if(Array.isArray(wds)) wds.forEach(w=>{
+    let st=w.status==='approved'?'ok':w.status==='rejected'?'no':'wait';
+    let txt=w.status==='approved'?`تم تأكيد طلب السحب وتم ارسال ${w.amount} جنية الي الرقم ${w.wallet}\nشكرا لصبرك و تفهمك.`
+      :w.status==='rejected'?`تم رفض طلب سحب ${w.amount} جنيه`
+      :`تم إنشاء طلب سحب ${w.amount} جنيه على محفظة ${w.wallet||''} - جاري المراجعة`;
+    items.push({date:w.created_at, st, txt});
+  });
   items.sort((a,b)=>new Date(b.date)-new Date(a.date));
   allItems=items; render();
   try{ await callRpc('mark_notifications_read_secure',{}); }catch(e){}

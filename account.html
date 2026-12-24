@@ -74,17 +74,40 @@ select option{background:#17243a}
 const SB_URL="https://pmclqzwwbednvytijrsh.supabase.co";
 const SB_KEY="sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
 function getToken(){ return sessionStorage.getItem('sb_token') || ''; }
-function authHeaders(){ let t=getToken(); return {apikey:SB_KEY, Authorization:'Bearer '+(t||SB_KEY), 'Content-Type':'application/json'}; }
-async function loadProfile(){
+function authHeaders(){ return {apikey:SB_KEY, Authorization:'Bearer '+getToken(), 'Content-Type':'application/json'}; }
+async function tryRefreshToken(){
+  let rt=sessionStorage.getItem('sb_refresh_token');
+  if(!rt) return null;
   try{
-    let r=await fetch(SB_URL+"/rest/v1/rpc/get_my_profile_secure",{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
-    let p=await r.json();
-    if(p){
-      if(p.name){ document.getElementById('fName').value=p.name; document.getElementById('showName').innerText=p.name; document.getElementById('avatarLetter').innerText=p.name.trim().charAt(0); }
-      if(p.phone){ document.getElementById('phone').value=p.phone; document.getElementById('showPhone').innerText=p.phone; }
-      if(p.gov) document.getElementById('gov').value=p.gov;
+    let r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
+    let j=await r.json();
+    if(r.ok && j.access_token){
+      sessionStorage.setItem('sb_token',j.access_token);
+      if(j.refresh_token) sessionStorage.setItem('sb_refresh_token',j.refresh_token);
+      return j.access_token;
     }
   }catch(e){}
+  return null;
+}
+async function callRpc(name,body){
+  let r=await fetch(SB_URL+"/rest/v1/rpc/"+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body||{})});
+  if(!r.ok){
+    let nt=await tryRefreshToken();
+    if(nt) r=await fetch(SB_URL+"/rest/v1/rpc/"+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body||{})});
+  }
+  if(!r.ok) throw new Error('RPC failed: '+name);
+  let j=await r.json().catch(()=>null);
+  if(Array.isArray(j)) return j[0] ?? null;
+  if(j && typeof j==='object' && 'result' in j) return j.result;
+  return j;
+}
+async function callRpcSafe(name,body){ try{ return await callRpc(name,body); }catch(e){ return null; } }
+async function loadProfile(){
+  let p=await callRpcSafe('get_my_profile_secure',{});
+  if(!p || !p.phone){ sessionStorage.clear(); location.href='index.html'; return; }
+  if(p.name){ document.getElementById('fName').value=p.name; document.getElementById('showName').innerText=p.name; document.getElementById('avatarLetter').innerText=p.name.trim().charAt(0); }
+  if(p.phone){ document.getElementById('phone').value=p.phone; document.getElementById('showPhone').innerText=p.phone; }
+  if(p.gov) document.getElementById('gov').value=p.gov;
 }
 loadProfile();
 async function saveData(){
@@ -98,14 +121,18 @@ async function saveData(){
   try{
     let token = getToken();
     if(!token){ alert('انتهت الجلسة، سجل دخول تاني'); location.href='index.html'; return; }
-    // الاسم والمحافظة بس بيروحوا لـ SQL - مفيش باسورد بيروح لـ SQL خالص
-    let r = await fetch(SB_URL+"/rest/v1/rpc/update_profile_secure",{method:'POST',headers:authHeaders(),body:JSON.stringify({p_name:name,p_gov:govV})});
-    let ok = await r.json();
-    if(!ok) throw new Error('not found');
-    // الباسورد بيروح لـ Supabase Auth بس، وهو اللي بيعمله hash
+    let ok = await callRpc('update_profile_secure',{p_name:name,p_gov:govV});
+    if(ok===false || ok===null) throw new Error('not found');
+    if(typeof ok==='object' && ok!==null && 'success' in ok && !ok.success) throw new Error('not found');
     if(passV){
       let pr = await fetch(SB_URL+"/auth/v1/user",{method:'PUT',headers:{apikey:SB_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({password:passV})});
-      if(!pr.ok) throw new Error('فشل تغيير كلمة المرور');
+      if(!pr.ok){
+        let nt=await tryRefreshToken();
+        if(nt){
+          pr = await fetch(SB_URL+"/auth/v1/user",{method:'PUT',headers:{apikey:SB_KEY,Authorization:'Bearer '+nt,'Content-Type':'application/json'},body:JSON.stringify({password:passV})});
+        }
+        if(!pr.ok) throw new Error('فشل تغيير كلمة المرور');
+      }
     }
   }catch(e){ alert('مش قادر احفظ، حاول تاني'); btn.disabled=false; btn.innerText='حفظ التعديلات'; return; }
   document.getElementById('pass').value='';
@@ -118,15 +145,12 @@ function closePopup(){ document.getElementById('overlay').classList.remove('show
 function openWhats(){ window.open('https://wa.me/201141155147?text='+encodeURIComponent('السلام عليكم، محتاج مساعدة'),'_blank'); }
 async function logout(){ let t=getToken(); if(t){ try{ await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}); }catch(e){} } sessionStorage.clear(); location.href='index.html'; }
 async function checkNotifDot(){
-  try{
-    let r=await fetch(SB_URL+"/rest/v1/rpc/get_unread_count_secure",{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
-    let c=await r.json();
-    let dot=document.getElementById('notifDot');
-    if(!dot) return;
-    c=typeof c==='number'?c:0;
-    if(c>0){ dot.style.display='flex'; dot.innerText = c>99 ? '99+' : String(c); }
-    else { dot.style.display='none'; }
-  }catch(e){}
+  let c=await callRpcSafe('get_unread_count_secure',{});
+  let dot=document.getElementById('notifDot');
+  if(!dot) return;
+  c=typeof c==='number'?c:0;
+  if(c>0){ dot.style.display='flex'; dot.innerText = c>99 ? '99+' : String(c); }
+  else { dot.style.display='none'; }
 }
 checkNotifDot();
 setInterval(checkNotifDot, 30000);

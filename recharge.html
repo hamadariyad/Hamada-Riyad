@@ -32,6 +32,7 @@ input:focus{border-color:#d8b56d}
 .linkBtn{background:#7C3AED;color:#fff;border:none;padding:9px 14px;border-radius:9px;font-weight:800;cursor:pointer;font-size:12px;text-decoration:none;display:inline-block;text-align:center}
 .hint{font-size:12px;color:#8899b0;margin-top:8px;line-height:1.6}
 .btn{width:100%;background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border:none;padding:15px;border-radius:13px;font-size:15px;font-weight:800;margin-top:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:disabled{opacity:.6}
 .steps{font-size:12px;color:#aab4c3;line-height:2}
 .upload{border:2px dashed rgba(216,181,109,.4);border-radius:14px;padding:18px;text-align:center;background:#0d1727;cursor:pointer;margin-top:6px;position:relative;overflow:hidden}
 .upload.hasImg{padding:0;border-style:solid;border-color:#22C55E}
@@ -68,13 +69,13 @@ input:focus{border-color:#d8b56d}
 <button id="t-etisalat" onclick="showPay('etisalat')">اتصالات كاش</button>
 <button id="t-insta" onclick="showPay('insta')">انستا باي</button>
 </div>
-<div class="payBox show" id="box-voda"><div class="row"><div><small style="color:#8899b0">حول على رقم فودافون كاش</small><br><b id="vodaNum">01558825533</b></div><button class="copyBtn" onclick="copyNum('vodaNum')"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> نسخ</button></div><div class="hint">1- حول المبلغ على الرقم اللي فوق<br>2- خد سكرين شوت للتحويل<br>3- ارفع الصورة تحت واضغط تأكيد</div></div>
-<div class="payBox" id="box-etisalat"><div class="row"><div><small style="color:#8899b0">حول على رقم اتصالات كاش</small><br><b id="etisalatNum">01141155147</b></div><button class="copyBtn" onclick="copyNum('etisalatNum')"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> نسخ</button></div><div class="hint">1- حول المبلغ على الرقم اللي فوق<br>2- خد سكرين شوت للتحويل</div></div>
+<div class="payBox show" id="box-voda"><div class="row"><div><small style="color:#8899b0">حول على رقم فودافون كاش</small><br><b id="vodaNum">01558825533</b></div><button class="copyBtn" onclick="copyNum('vodaNum',this)"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> نسخ</button></div><div class="hint">1- حول المبلغ على الرقم اللي فوق<br>2- خد سكرين شوت للتحويل<br>3- ارفع الصورة تحت واضغط تأكيد</div></div>
+<div class="payBox" id="box-etisalat"><div class="row"><div><small style="color:#8899b0">حول على رقم اتصالات كاش</small><br><b id="etisalatNum">01141155147</b></div><button class="copyBtn" onclick="copyNum('etisalatNum',this)"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> نسخ</button></div><div class="hint">1- حول المبلغ على الرقم اللي فوق<br>2- خد سكرين شوت للتحويل</div></div>
 <div class="payBox" id="box-insta"><div class="row"><div><small style="color:#8899b0">ادفع من خلال رابط انستا باي</small><br><b style="font-size:13px;direction:ltr">hamada_riyad@instapay</b></div><a class="linkBtn" href="https://ipn.eg/S/hamada_riyad/instapay/6HiRXX" target="_blank" rel="noopener">فتح رابط انستا باي</a></div><div class="hint">1- دوس على فتح الرابط وحول المبلغ<br>2- خد سكرين شوت للتحويل وارفعه تحت</div></div>
 <label>رقمك اللي حولت منه</label><input id="from" type="tel" maxlength="11" placeholder="01XXXXXXXXX">
 <label><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> صورة / سكرين التحويل *</label>
 <div class="upload" id="upBox"><input id="shot" type="file" accept="image/*" onchange="previewShot(event)"><img id="shotPreview"><div class="txt" id="upTxt"><svg class="ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 6px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><b>اضغط لرفع سكرين التحويل</b><br><small>لازم الصورة تكون واضحة وفيها المبلغ ورقم العملية</small></div></div>
-<button class="btn" onclick="confirmRecharge()">تأكيد الشحن <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+<button class="btn" id="confirmBtn" onclick="confirmRecharge()">تأكيد الشحن <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
 </div>
 <div class="card"><h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> خطوات الشحن</h3><div class="steps"><b>1.</b> اختار المبلغ وطريقة الدفع<br><b>2.</b> حول المبلغ على الرقم / الرابط<br><b>3.</b> خد سكرين شوت وارفعه فوق<br><b>4.</b> هنضيف الرصيد بعد المراجعة في خلال دقائق</div></div>
 <div class="nav">
@@ -91,28 +92,53 @@ input:focus{border-color:#d8b56d}
 const SB_URL="https://pmclqzwwbednvytijrsh.supabase.co";
 const SB_KEY="sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
 function getToken(){ return sessionStorage.getItem('sb_token') || ''; }
-function authHeaders(){ let t=getToken(); return {apikey:SB_KEY, Authorization:'Bearer '+(t||SB_KEY), 'Content-Type':'application/json'}; }
+function authHeaders(){ return {apikey:SB_KEY, Authorization:'Bearer '+getToken(), 'Content-Type':'application/json'}; }
+async function tryRefreshToken(){
+  let rt=sessionStorage.getItem('sb_refresh_token');
+  if(!rt) return null;
+  try{
+    let r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
+    let j=await r.json();
+    if(r.ok && j.access_token){
+      sessionStorage.setItem('sb_token',j.access_token);
+      if(j.refresh_token) sessionStorage.setItem('sb_refresh_token',j.refresh_token);
+      return j.access_token;
+    }
+  }catch(e){}
+  return null;
+}
+async function callRpc(name,body){
+  let r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body||{})});
+  if(!r.ok){
+    let nt=await tryRefreshToken();
+    if(nt) r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body||{})});
+  }
+  if(!r.ok) throw new Error('RPC failed: '+name);
+  let j=await r.json().catch(()=>null);
+  if(Array.isArray(j)) return j[0] ?? null;
+  if(j && typeof j==='object' && 'result' in j) return j.result;
+  return j;
+}
+async function callRpcSafe(name,body){ try{ return await callRpc(name,body); }catch(e){ return null; } }
 let curMethod='فودافون كاش', curMethodKey='vodafone_cash', shotData='', shotFile=null;
+let isSending=false;
 function showErr(title,msg){ document.getElementById('errTitle').innerText=title; document.getElementById('errMsg').innerText=msg; document.getElementById('errOv').classList.add('show'); }
 function closeErr(){ document.getElementById('errOv').classList.remove('show'); }
 function showOk(title,msg){ document.getElementById('okOv').querySelector('h3').innerText=title; document.getElementById('okOv').querySelector('p').innerText=msg; document.getElementById('okOv').classList.add('show'); }
 async function loadBal(){
-  try{
-    let r=await fetch(SB_URL+"/rest/v1/rpc/get_balance_secure",{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
-    let v=await r.json();
-    if(typeof v==='number') document.getElementById('bal').innerText=v.toFixed(2)+' جنيه';
-  }catch(e){}
+  let v=await callRpcSafe('get_balance_secure',{});
+  if(typeof v==='number') document.getElementById('bal').innerText=v.toFixed(2)+' جنيه';
+  else if(v && typeof v.balance==='number') document.getElementById('bal').innerText=v.balance.toFixed(2)+' جنيه';
 }
 loadBal();
 function setAmt(v,el){document.getElementById('amount').value=v;document.querySelectorAll('.amounts button').forEach(b=>b.classList.remove('active'));el.classList.add('active');}
 function showPay(type){document.querySelectorAll('.payBox').forEach(b=>b.classList.remove('show'));document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));document.getElementById('box-'+type).classList.add('show');document.getElementById('t-'+type).classList.add('active');curMethod=type==='voda'?'فودافون كاش':type==='etisalat'?'اتصالات كاش':'انستا باي';curMethodKey=type==='voda'?'vodafone_cash':type==='etisalat'?'etisalat_cash':'instapay';}
-function copyNum(id){
+function copyNum(id,btn){
   let t=document.getElementById(id).innerText;
   if(navigator.clipboard) navigator.clipboard.writeText(t);
-  let b=event && event.target ? event.target.closest('button') : null;
-  if(!b) return;
-  let old=b.innerText; b.innerText='تم النسخ';
-  setTimeout(()=>{b.innerText=old;},1500);
+  if(!btn) return;
+  let old=btn.innerHTML; btn.innerText='تم النسخ';
+  setTimeout(()=>{btn.innerHTML=old;},1500);
 }
 function previewShot(e){let f=e.target.files[0];if(!f)return; if(f.size>5*1024*1024){showErr('الصورة كبيرة','اختر صورة اقل من 5 ميجا');e.target.value='';return;} if(!f.type.startsWith('image/')){showErr('صورة غلط','اختر صورة بس');e.target.value='';return;} shotFile=f;let r=new FileReader();r.onload=function(){shotData=r.result;document.getElementById('shotPreview').src=shotData;document.getElementById('upBox').classList.add('hasImg');document.getElementById('upTxt').style.display='none';};r.readAsDataURL(f);}
 async function uploadShot(){
@@ -121,43 +147,51 @@ async function uploadShot(){
   if(!['jpg','jpeg','png','webp'].includes(ext)) ext='jpg';
   let fileName='dep_'+Date.now()+'_'+Math.floor(Math.random()*1000000)+'.'+ext;
   let token=getToken();
-  let up=await fetch(SB_URL+"/storage/v1/object/deposits/"+fileName,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+(token||SB_KEY),"Content-Type":shotFile.type||"image/jpeg","x-upsert":"false"},body:shotFile});
+  let up=await fetch(SB_URL+"/storage/v1/object/deposits/"+fileName,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+token,"Content-Type":shotFile.type||"image/jpeg","x-upsert":"false"},body:shotFile});
+  if(!up.ok){
+    let nt=await tryRefreshToken();
+    if(nt){
+      up=await fetch(SB_URL+"/storage/v1/object/deposits/"+fileName,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+nt,"Content-Type":shotFile.type||"image/jpeg","x-upsert":"false"},body:shotFile});
+    }
+  }
   if(!up.ok) throw new Error('فشل رفع الصورة - حاول تاني');
   return SB_URL+"/storage/v1/object/public/deposits/"+fileName;
 }
 async function confirmRecharge(){
+  if(isSending) return;
   let amt=parseFloat(document.getElementById('amount').value);
   let from=document.getElementById('from').value.trim();
   if(!amt||amt<10||amt>50000){showErr('مبلغ غلط','اكتب مبلغ من 10 لـ 50000 جنيه');return;}
   if(!/^01[0-9]{9}$/.test(from)){showErr('رقم غلط','اكتب رقمك اللي حولت منه 11 رقم ويبدأ بـ 01');return;}
   if(!shotFile){showErr('صورة ناقصة','ارفع سكرين التحويل الاول');return;}
   if(!getToken()){showErr('سجل دخول','سجل دخول الاول');location.href='index.html';return;}
+  isSending=true;
+  let btn=document.getElementById('confirmBtn'); btn.disabled=true;
   document.getElementById('loadOv').classList.add('show');
   try{
     let shotUrl=await uploadShot();
-    let r=await fetch(SB_URL+"/rest/v1/rpc/create_deposit_secure",{method:"POST",headers:authHeaders(),body:JSON.stringify({p_amount:amt,p_method:curMethodKey,p_from:from,p_shot_url:shotUrl})});
-    if(!r.ok) throw new Error(await r.text());
-    let ok=await r.json();
-    if(!ok) throw new Error('الحساب مش مربوط - سجل خروج ودخول تاني مرة واحدة');
+    let ok=await callRpc('create_deposit_secure',{p_amount:amt,p_method:curMethodKey,p_from:from,p_shot_url:shotUrl});
+    if(ok===false || ok===null) throw new Error('الحساب مش مربوط - سجل خروج ودخول تاني مرة واحدة');
+    if(typeof ok==='object' && ok!==null && 'success' in ok && !ok.success) throw new Error('الحساب مش مربوط - سجل خروج ودخول تاني مرة واحدة');
     document.getElementById('loadOv').classList.remove('show');
     showOk('تم','تم انشاء طلب شحن حسابك بمبلغ '+amt+' ج من رقم '+from+' وجاري المراجعة');
     checkNotifDot();
   }catch(e){
     document.getElementById('loadOv').classList.remove('show');
     showErr('حصل خطأ','حصل خطأ: '+e.message);
+  } finally {
+    isSending=false;
+    btn.disabled=false;
   }
 }
 function goHome(){location.href='home.html';}
 async function checkNotifDot(){
-  try{
-    let r=await fetch(SB_URL+"/rest/v1/rpc/get_unread_count_secure",{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
-    let c=await r.json();
-    let dot=document.getElementById('notifDot');
-    if(!dot) return;
-    c=typeof c==='number'?c:0;
-    if(c>0){ dot.style.display='flex'; dot.innerText = c>99 ? '99+' : String(c); }
-    else { dot.style.display='none'; }
-  }catch(e){}
+  let c=await callRpcSafe('get_unread_count_secure',{});
+  let dot=document.getElementById('notifDot');
+  if(!dot) return;
+  c=typeof c==='number'?c:0;
+  if(c>0){ dot.style.display='flex'; dot.innerText = c>99 ? '99+' : String(c); }
+  else { dot.style.display='none'; }
 }
 checkNotifDot();
 setInterval(checkNotifDot, 30000);

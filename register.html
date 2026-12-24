@@ -54,7 +54,6 @@ select option{background:#17243a}
 .popup h2{font-size:20px;margin-bottom:6px;color:#fff}
 .popup p{color:#aab4c3;font-size:13px}
 .popup button{margin-top:18px;background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border:none;padding:12px 30px;border-radius:10px;font-weight:800;font-size:15px}
-/* X متحركة + صح متحركة */
 .result-icon{width:76px;height:76px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center}
 .result-icon.error{border:3px solid #e58a8a;color:#e58a8a;animation:shakeX .5s ease}
 .result-icon.success{border:3px solid #22c55e;color:#22c55e;animation:popCheck .6s ease}
@@ -202,8 +201,17 @@ try{
     if(sj && sj.user) { authId = sj.user.id; token = sj.access_token; }
   }
   if(!authId || !token){ showResult('error','مشكلة','مش قادر اعمل الحساب، الرقم ده ممكن يكون مسجل قبل كده، سجل دخول'); return; }
+  // 1) محاولة مباشرة - شغالة لو RLS سامح بالـ insert لنفس المستخدم
   let pr = await fetch(SUPA_URL + '/rest/v1/profiles',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({id:authId,phone:phone,name:fullName,gov:g,balance:0})});
-  if(!pr.ok){ let txt = await pr.text(); if(txt.includes('duplicate')){ showResult('error','مسجل قبل كده','الرقم ده مسجل قبل كده، سجل دخول'); return; } showResult('error','خطأ','خطأ في الحفظ: '+txt.slice(0,200)); return; }
+  if(!pr.ok){
+    // 2) بديل آمن عبر RPC لو الـ insert المباشر اتقفل
+    let rr = await fetch(SUPA_URL + '/rest/v1/rpc/create_my_profile_secure',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p_phone:phone,p_name:fullName,p_gov:g})});
+    if(!rr.ok){
+      let txt = await pr.text().catch(()=> '');
+      if(txt.includes('duplicate')){ showResult('error','مسجل قبل كده','الرقم ده مسجل قبل كده، سجل دخول'); return; }
+      showResult('error','خطأ','خطأ في الحفظ، جرب تاني أو كلم الدعم'); return;
+    }
+  }
 }catch(e){ showResult('error','مشكلة','مش قادر اوصل للسيرفر: ' + e.message); return; }
 document.getElementById('pass').value='';
 document.getElementById('overlay').classList.add('show')

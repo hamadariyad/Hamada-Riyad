@@ -43,13 +43,37 @@ body{min-height:100vh;padding:12px 14px 150px;background:radial-gradient(circle 
 const SB_URL="https://pmclqzwwbednvytijrsh.supabase.co";
 const SB_KEY="sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
 function getToken(){ return sessionStorage.getItem('sb_token') || ''; }
-function authHeaders(){ let t=getToken(); return {apikey:SB_KEY, Authorization:'Bearer '+(t||SB_KEY), 'Content-Type':'application/json'}; }
-async function loadPhone(){
+function authHeaders(){ return {apikey:SB_KEY, Authorization:'Bearer '+getToken(), 'Content-Type':'application/json'}; }
+async function tryRefreshToken(){
+  let rt=sessionStorage.getItem('sb_refresh_token');
+  if(!rt) return null;
   try{
-    let r=await fetch(SB_URL+'/rest/v1/rpc/get_my_profile_secure',{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
-    let p=await r.json();
-    if(p && p.phone) document.getElementById('phoneTxt').innerText=p.phone;
+    let r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
+    let j=await r.json();
+    if(r.ok && j.access_token){
+      sessionStorage.setItem('sb_token',j.access_token);
+      if(j.refresh_token) sessionStorage.setItem('sb_refresh_token',j.refresh_token);
+      return j.access_token;
+    }
   }catch(e){}
+  return null;
+}
+async function callRpc(name,body){
+  let r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body||{})});
+  if(!r.ok){
+    let nt=await tryRefreshToken();
+    if(nt) r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body||{})});
+  }
+  if(!r.ok) return null;
+  let j=await r.json().catch(()=>null);
+  if(Array.isArray(j)) return j[0] ?? null;
+  if(j && typeof j==='object' && ('result' in j || 'count' in j)) return j.result ?? j.count;
+  return j;
+}
+async function loadPhone(){
+  let p=await callRpc('get_my_profile_secure',{});
+  if(!p || !p.phone){ sessionStorage.clear(); location.href='index.html'; return; }
+  document.getElementById('phoneTxt').innerText=p.phone;
 }
 loadPhone();
 function getNextActivation(){let d=new Date().getDate();if(d>=1&&d<=13)return 'يوم 15';if(d>=14&&d<=15)return 'اليوم - يوم 15';return 'يوم 1 من الشهر الجاي';}
@@ -57,15 +81,12 @@ let act=getNextActivation();
 document.querySelectorAll('.act').forEach(e=>e.innerText=act);
 function orderPkg(name){ location.href='subscribe.html?pkg='+encodeURIComponent(name); }
 async function checkNotifDot(){
-  try{
-    let r=await fetch(SB_URL+"/rest/v1/rpc/get_unread_count_secure",{method:'POST',headers:authHeaders(),body:JSON.stringify({})});
-    let c=await r.json();
-    let dot=document.getElementById('notifDot');
-    if(!dot) return;
-    c=typeof c==='number'?c:0;
-    if(c>0){ dot.style.display='flex'; dot.innerText = c>99 ? '99+' : String(c); }
-    else { dot.style.display='none'; }
-  }catch(e){}
+  let c=await callRpc('get_unread_count_secure',{});
+  let dot=document.getElementById('notifDot');
+  if(!dot) return;
+  c=typeof c==='number'?c:0;
+  if(c>0){ dot.style.display='flex'; dot.innerText = c>99 ? '99+' : String(c); }
+  else { dot.style.display='none'; }
 }
 checkNotifDot();
 setInterval(checkNotifDot, 30000);
