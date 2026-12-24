@@ -58,11 +58,11 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,181,109,.12)}
 <main class="box">
   <div class="logo"><div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></div><h2>أهلاً بيك، سجل دخولك</h2><p>سجل دخولك عشان تتابع طلباتك وباقاتك</p></div>
   <section class="zekr" aria-live="polite"><b id="zekrText">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</b><small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 5.9 6.1.6-4.6 4.1 1.4 6-5.3-3.2L6.7 18.6l1.4-6L3.5 8.5l6.1-.6z"/></svg> اذكر الله</small></section>
-  <form id="loginForm" novalidate>
+  <form id="loginForm" novalidate autocomplete="off">
     <label for="phone">رقم الموبايل</label>
-    <input type="tel" id="phone" placeholder="01xxxxxxxxx" maxlength="11" inputmode="numeric" autocomplete="tel">
+    <input type="tel" id="phone" name="phone" placeholder="01xxxxxxxxx" maxlength="11" inputmode="numeric" autocomplete="off">
     <label for="pass">كلمة المرور</label>
-    <input type="password" id="pass" placeholder="اكتب كلمة المرور" autocomplete="current-password">
+    <input type="password" id="pass" name="pass" placeholder="اكتب كلمة المرور" autocomplete="new-password">
     <button class="btn" type="submit" id="loginBtn">تسجيل الدخول</button>
   </form>
   <div class="links"><a href="reset.html">نسيت كلمة المرور؟</a><a href="register.html">إنشاء حساب</a></div>
@@ -72,11 +72,30 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,181,109,.12)}
 <div class="modal-layer" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="result-icon" id="resultIcon"><svg id="iconErr" viewBox="0 0 52 52" aria-hidden="true" style="display:none"><line x1="16" y1="16" x2="36" y2="36"></line><line x1="36" y1="16" x2="16" y2="36"></line></svg><svg id="iconOk" viewBox="0 0 52 52" aria-hidden="true" style="display:none"><path d="M14 27 L22 35 L39 17"></path></svg></div><h3 id="modalTitle">تنبيه</h3><p id="modalMessage"></p><button type="button" onclick="closeResult()">حسناً</button></div></div>
 <script>
 if(location.protocol==='http:'){location.replace('https://'+location.host+location.pathname+location.search);}
+// --- كاسر حلقة الرفرش: لو الصفحة اتحولت 3 مرات ورا بعض في 8 ثواني، امسح الجلسة البايظة ووقف ---
+(function(){
+  try{
+    let now = Date.now();
+    let last = parseInt(sessionStorage.getItem('lastAutoRedirect')||'0');
+    let cnt = parseInt(sessionStorage.getItem('autoRedirectCount')||'0');
+    if(now - last < 8000){ cnt++; } else { cnt = 0; }
+    sessionStorage.setItem('lastAutoRedirect', String(now));
+    sessionStorage.setItem('autoRedirectCount', String(cnt));
+    if(cnt >= 3){
+      sessionStorage.removeItem('isLogged');
+      sessionStorage.removeItem('sb_token');
+      sessionStorage.removeItem('sb_refresh_token');
+      sessionStorage.removeItem('autoRedirectCount');
+      sessionStorage.setItem('loopBroken','1');
+    }
+  }catch(e){}
+})();
 const SUPA_URL="https://pmclqzwwbednvytijrsh.supabase.co";
 const SUPA_KEY="sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
 const azkar=["سُبْحَانَ اللَّهِ وَبِحَمْدِهِ","أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ","لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ","اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ","سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ","لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ","سُبْحَانَ اللَّهِ الْعَظِيمِ","الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ","رَضِيتُ بِاللَّهِ رَبًّا وَبِالْإِسْلَامِ دِينًا وَبِمُحَمَّدٍ نَبِيًّا","اللَّهُمَّ اغْفِرْ لِي وَارْحَمْنِي","يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ","اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي","حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ","اللَّهُمَّ اهْدِنِي وَسَدِّدْنِي","سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ","اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ","أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ","اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ"];
 let zekrIndex=0;
 setInterval(()=>{zekrIndex=(zekrIndex+1)%azkar.length;document.getElementById("zekrText").textContent=azkar[zekrIndex];},5000);
+let pendingRedirect=null;
 function showResult(type,title,message){
   const icon=document.getElementById("resultIcon");
   icon.className="result-icon "+type;
@@ -86,11 +105,16 @@ function showResult(type,title,message){
   document.getElementById("modalMessage").textContent=message;
   document.getElementById("resultModal").classList.add("show");
 }
-function closeResult(){document.getElementById("resultModal").classList.remove("show");}
+function closeResult(){
+  document.getElementById("resultModal").classList.remove("show");
+  if(pendingRedirect){ let url=pendingRedirect; pendingRedirect=null; sessionStorage.removeItem('autoRedirectCount'); location.replace(url); }
+}
 document.getElementById("resultModal").addEventListener("click",e=>{if(e.target===e.currentTarget)closeResult();});
 let failCount=parseInt(sessionStorage.getItem('loginFails')||'0');
 let lockUntil=parseInt(sessionStorage.getItem('loginLock')||'0');
 function isLocked(){if(Date.now()<lockUntil){return Math.ceil((lockUntil-Date.now())/1000);}return 0;}
+function resetBtn(){ let b=document.getElementById("loginBtn"); if(b){ b.textContent="تسجيل الدخول"; b.disabled=false; } }
+window.addEventListener("pageshow",()=>{ resetBtn(); document.getElementById("resultModal").classList.remove("show"); });
 async function tryRefreshToken(){
   let rt=sessionStorage.getItem('sb_refresh_token');
   if(!rt) return null;
@@ -122,12 +146,14 @@ async function fetchProfileWithToken(token){
   return null;
 }
 async function saveLogin(phone,user,token,refreshToken){
-  sessionStorage.removeItem('loginFails');sessionStorage.removeItem('loginLock');
+  sessionStorage.removeItem('loginFails');sessionStorage.removeItem('loginLock');sessionStorage.removeItem('loopBroken');sessionStorage.removeItem('autoRedirectCount');
   sessionStorage.setItem('isLogged','1');
+  sessionStorage.setItem('is_admin', user.is_admin ? '1' : '0');
+  sessionStorage.setItem('lastActivity', String(Date.now()));
   if(token){ sessionStorage.setItem('sb_token',token); }
   if(refreshToken){ sessionStorage.setItem('sb_refresh_token',refreshToken); }
-  if(user.is_admin){showResult("success","تم الدخول","أهلاً بيك يا ادمن، جاري تحويلك...");setTimeout(()=>{location.href='admin.html';},1000);}
-  else{showResult("success","تم الدخول","أهلاً بيك "+(user.name||'')+"، جاري تحويلك...");setTimeout(()=>{location.href='home.html';},1200);}
+  if(user.is_admin){ pendingRedirect='admin.html'; showResult("success","تم الدخول","أهلاً بيك يا ادمن، جاري تحويلك..."); setTimeout(()=>{ if(pendingRedirect) closeResult(); },1000); }
+  else{ pendingRedirect='home.html'; showResult("success","تم الدخول","أهلاً بيك "+(user.name||'')+"، جاري تحويلك..."); setTimeout(()=>{ if(pendingRedirect) closeResult(); },1200); }
 }
 async function doLogin(e){
   if(e) e.preventDefault();
@@ -145,23 +171,25 @@ async function doLogin(e){
     if(!ar.ok || !aj.access_token){
       failCount++;sessionStorage.setItem('loginFails',String(failCount));
       if(failCount>=5){lockUntil=Date.now()+60000;sessionStorage.setItem('loginLock',String(lockUntil));}
-      showResult("error","خطأ","رقم الموبايل او كلمة المرور غلط");btn.textContent="تسجيل الدخول";btn.disabled=false;return false;
+      showResult("error","خطأ","رقم الموبايل او كلمة المرور غلط");resetBtn();return false;
     }
     let prof=await fetchProfileWithToken(aj.access_token);
     if(!prof){
-      showResult("error","خطأ","الحساب موجود بس البروفايل مش موجود، اعمل حساب جديد");btn.textContent="تسجيل الدخول";btn.disabled=false;return false;
+      showResult("error","خطأ","الحساب موجود بس البروفايل مش موجود، اعمل حساب جديد");resetBtn();return false;
     }
     await saveLogin(phone,prof,aj.access_token,aj.refresh_token);
     return false;
-  }catch(err){showResult("error","مشكلة في الاتصال","مش قادر اوصل للسيرفر، اتأكد ان عندك نت وحاول تاني");btn.textContent="تسجيل الدخول";btn.disabled=false;return false;}
+  }catch(err){showResult("error","مشكلة في الاتصال","مش قادر اوصل للسيرفر، اتأكد ان عندك نت وحاول تاني");resetBtn();return false;}
 }
 document.getElementById("loginForm").addEventListener("submit",doLogin);
 (async()=>{
+  if(sessionStorage.getItem('loopBroken')==='1'){ sessionStorage.removeItem('loopBroken'); return; }
   if(sessionStorage.getItem('isLogged')==='1' && sessionStorage.getItem('sb_token')){
     let prof=await fetchProfileWithToken(sessionStorage.getItem('sb_token'));
     if(prof){
-      if(prof.is_admin) location.href='admin.html';
-      else location.href='home.html';
+      sessionStorage.removeItem('autoRedirectCount');
+      if(prof.is_admin) location.replace('admin.html');
+      else location.replace('home.html');
     } else {
       sessionStorage.removeItem('isLogged');
       sessionStorage.removeItem('sb_token');
