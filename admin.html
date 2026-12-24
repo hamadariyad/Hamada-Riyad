@@ -111,10 +111,29 @@ function doConfirmYes(){
 const SB_URL="https://pmclqzwwbednvytijrsh.supabase.co";
 const SB_KEY="sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
 const SITE = "https://hamada-riyad.xyz/";
+const ULTRAMSG_INSTANCE = "instance198626";
+const ULTRAMSG_TOKEN = "soebj1hyj17sc948";
 function getToken(){ return sessionStorage.getItem('sb_token') || ''; }
 function authHeaders(){ let t=getToken(); return {apikey:SB_KEY, Authorization:'Bearer '+(t||SB_KEY), 'Content-Type':'application/json'}; }
+function formatPhoneEG(to){
+  let p = String(to).replace(/[^0-9]/g,'');
+  if(p.startsWith('0')) p = '20' + p.slice(1);
+  return p;
+}
 async function sendWhatsApp(to, body){
-  try{ window.open('https://wa.me/'+String(to).replace(/[^0-9]/g,'')+'?text='+encodeURIComponent(body),'_blank'); }catch(e){}
+  try{ window.open('https://wa.me/'+formatPhoneEG(to)+'?text='+encodeURIComponent(body),'_blank'); }catch(e){}
+}
+async function sendWhatsAppAuto(to, body){
+  try{
+    let r = await fetch(`https://api.ultramsg.com/${ULTRAMSG_INSTANCE}/messages/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: ULTRAMSG_TOKEN, to: formatPhoneEG(to), body: body })
+    });
+    let j = await r.json().catch(()=>null);
+    console.log("UltraMsg:", j);
+    return true;
+  }catch(e){ console.log("UltraMsg error", e); return false; }
 }
 async function callRpc(name, body){
   body = body || {};
@@ -210,7 +229,7 @@ async function approveDeposit(id){
       let txt=await callRpc('approve_deposit',{p_id:id});
       if(txt==='already_processed'){ showPop('err','اتأكد قبل كده','الطلب ده اتأكد قبل كده',()=>loadAll()); return; }
       let d=depositsList.find(x=>x.id==id);
-      if(d) await sendWhatsApp(d.sender_phone,'تم تأكيد طلب الإيداع وتم اضافه الرصيد في حسابك بنجاح '+d.amount+' جنية\nشكرا لصبرك.\n\n'+SITE);
+      if(d) await sendWhatsAppAuto(d.sender_phone,'تم تأكيد طلب الإيداع وتم اضافه الرصيد في حسابك بنجاح '+d.amount+' جنية\nشكرا لصبرك.\n\n'+SITE);
       showPop('ok','تم التأكيد','تم التأكيد والرصيد اتضاف بنجاح',()=>loadAll());
     }catch(e){ showPop('err','خطأ','حصل خطأ في التأكيد: '+e.message); }
   });
@@ -220,7 +239,7 @@ async function rejectDeposit(id){
     try{
       await callRpc('reject_deposit',{p_id:id});
       let d=depositsList.find(x=>x.id==id);
-      if(d) await sendWhatsApp(d.sender_phone,'للأسف تم رفض طلب الشحن\nالمبلغ: '+d.amount+' جنيه\nيرجي التواصل مع الادمن\n\n'+SITE);
+      if(d) await sendWhatsAppAuto(d.sender_phone,'للأسف تم رفض طلب الشحن\nالمبلغ: '+d.amount+' جنيه\nيرجي التواصل مع الادمن\n\n'+SITE);
       showPop('err','تم الرفض','تم رفض طلب الشحن',()=>loadAll());
     }catch(e){ showPop('err','خطأ','حصل خطأ في الرفض'); }
   },true);
@@ -231,7 +250,7 @@ async function approveReq(id){
     try{
       await callRpc('approve_order',{p_id:id});
       let o=ordersList.find(x=>x.id==id);
-      if(o) await sendWhatsApp(o.phone||o.user_phone,'تم تأكيد تفعيل الباقة\nالباقة: '+((o.product||o.package_name)||'')+'\nالمبلغ: '+(o.price||o.amount)+' جنيه\n\n'+SITE);
+      if(o) await sendWhatsAppAuto(o.phone||o.user_phone,'تم تأكيد تفعيل الباقة\nالباقة: '+((o.product||o.package_name)||'')+'\nالمبلغ: '+(o.price||o.amount)+' جنيه\n\n'+SITE);
       showPop('ok','تم التأكيد','تم تأكيد تفعيل الباقة بنجاح',()=>loadAll());
     }catch(e){ showPop('err','خطأ','حصل خطأ في التأكيد'); }
   });
@@ -241,7 +260,7 @@ async function rejectReq(id){
     try{
       await callRpc('reject_order',{p_id:id});
       let o=ordersList.find(x=>x.id==id);
-      if(o) await sendWhatsApp(o.phone||o.user_phone,'للأسف تم رفض طلب تفعيل الباقة\nالباقة: '+((o.product||o.package_name)||'')+'\nالمبلغ: '+(o.price||o.amount)+' جنيه\n\n'+SITE);
+      if(o) await sendWhatsAppAuto(o.phone||o.user_phone,'للأسف تم رفض طلب تفعيل الباقة\nالباقة: '+((o.product||o.package_name)||'')+'\nالمبلغ: '+(o.price||o.amount)+' جنيه\n\n'+SITE);
       showPop('err','تم الرفض','تم رفض طلب التفعيل',()=>loadAll());
     }catch(e){ showPop('err','خطأ','حصل خطأ في الرفض'); }
   },true);
@@ -254,7 +273,7 @@ async function approveWithdraw(id){
       if(txt==='already_processed'){ showPop('err','اتأكد قبل كده','الطلب ده اتأكد قبل كده',()=>loadAll()); return; }
       if(txt==='insufficient'){ showPop('err','رصيد غير كافي','رصيد العميل مش كافي للسحب'); return; }
       let w=withdrawalsList.find(x=>x.id==id);
-      if(w) await sendWhatsApp(w.to_phone,'تم تأكيد طلب السحب وتم ارسال '+w.amount+' جنية الي الرقم '+w.to_phone+'\nشكرا لصبرك.\n\n'+SITE);
+      if(w) await sendWhatsAppAuto(w.to_phone,'تم تأكيد طلب السحب وتم ارسال '+w.amount+' جنية الي الرقم '+w.to_phone+'\nشكرا لصبرك.\n\n'+SITE);
       showPop('ok','تم التأكيد','تم التأكيد بنجاح',()=>loadAll());
     }catch(e){ showPop('err','خطأ','حصل خطأ في التأكيد: '+e.message); }
   });
@@ -264,7 +283,7 @@ async function rejectWithdraw(id){
     try{
       await callRpc('reject_withdrawal',{p_id:id});
       let w=withdrawalsList.find(x=>x.id==id);
-      if(w) await sendWhatsApp(w.to_phone,'للأسف تم رفض طلب السحب\nالمبلغ: '+w.amount+' جنيه\nتم ارجاع الرصيد لحسابك\n\n'+SITE);
+      if(w) await sendWhatsAppAuto(w.to_phone,'للأسف تم رفض طلب السحب\nالمبلغ: '+w.amount+' جنيه\nتم ارجاع الرصيد لحسابك\n\n'+SITE);
       showPop('err','تم الرفض','تم رفض طلب السحب ورجع الرصيد',()=>loadAll());
     }catch(e){ showPop('err','خطأ','حصل خطأ في الرفض'); }
   },true);
