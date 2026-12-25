@@ -82,7 +82,7 @@ const SUPA_URL = "https://pmclqzwwbednvytijrsh.supabase.co";
 const SB_URL = SUPA_URL;
 const SUPA_KEY = "sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
 // --- امان: خروج تلقائي بعد 10 دقايق للمستخدم العادي فقط، الادمن مفتوح ---
-if(sessionStorage.getItem('is_admin') !== '1'){
+if(true){ // تم الاصلاح: كان بيعتمد على sessionStorage
   function resetActivity(){ sessionStorage.setItem('lastActivity', String(Date.now())); }
   ['click','keydown','touchstart','scroll'].forEach(ev => document.addEventListener(ev, resetActivity, {passive:true}));
   setInterval(async ()=>{
