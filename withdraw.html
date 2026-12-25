@@ -76,7 +76,7 @@ input:focus{border-color:#d8b56d}
 <div class="card" id="newReqCard">
 <div id="emptyState"><div class="emptyIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="8" y1="15" x2="16" y2="15"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></div><div class="emptyTxt">مفيش رصيد متاح للسحب دلوقتي</div><button class="depBtn" onclick="location.href='recharge.html'">إيداع رصيد</button></div>
 <div id="formState" style="display:none">
-<label>مبلغ السحب (جنيه) *</label><input id="amt" type="number" placeholder="اكتب المبلغ" oninput="calcFee()"><div class="hint">أقل مبلغ - 50 ، أكبر مبلغ - 500</div>
+<label>مبلغ السحب (جنيه) *</label><input id="amt" type="number" placeholder="اكتب المبلغ" oninput="calcFee()"><div class="hint">أقل مبلغ - 1 جنيه ، أكبر مبلغ - رصيدك كله</div>
 <div class="calc" id="calcBox">المبلغ: <b id="cAmt">0</b><br>الرسوم: <b id="cFee">0</b><br>الصافي اللي هيوصلك: <b id="cNet" style="color:#4ade80">0</b></div>
 <label>رقم المحفظة (كاش) *</label><input id="wallet" type="tel" maxlength="11" placeholder="01XXXXXXXXX" dir="ltr" style="text-align:right" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)"><div class="hint">اكتب رقم المحفظة بدون مسافات</div>
 <button class="btn" id="reqBtn" onclick="requestWithdraw()">تأكيد وإرسال الطلب <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
