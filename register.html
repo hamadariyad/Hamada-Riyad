@@ -201,13 +201,11 @@ try{
     if(sj && sj.user) { authId = sj.user.id; token = sj.access_token; }
   }
   if(!authId || !token){ showResult('error','مشكلة','مش قادر اعمل الحساب، الرقم ده ممكن يكون مسجل قبل كده، سجل دخول'); return; }
-  // 1) محاولة مباشرة - شغالة لو RLS سامح بالـ insert لنفس المستخدم
-  let pr = await fetch(SUPA_URL + '/rest/v1/profiles',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({id:authId,phone:phone,name:fullName,gov:g,balance:0})});
-  if(!pr.ok){
-    // 2) بديل آمن عبر RPC لو الـ insert المباشر اتقفل
-    let rr = await fetch(SUPA_URL + '/rest/v1/rpc/create_my_profile_secure',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p_phone:phone,p_name:fullName,p_gov:g})});
-    if(!rr.ok){
-      let txt = await pr.text().catch(()=> '');
+  // امان: التسجيل عن طريق RPC فقط، مفيش insert مباشر
+  let rr = await fetch(SUPA_URL + '/rest/v1/rpc/create_my_profile_secure',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p_phone:phone,p_name:fullName,p_gov:g})});
+  if(!rr.ok){
+    {
+      let txt = await rr.text().catch(()=> '');
       if(txt.includes('duplicate')){ showResult('error','مسجل قبل كده','الرقم ده مسجل قبل كده، سجل دخول'); return; }
       showResult('error','خطأ','خطأ في الحفظ، جرب تاني أو كلم الدعم'); return;
     }
