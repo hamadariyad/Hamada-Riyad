@@ -125,6 +125,17 @@ async function checkAndSubscribe(){
   document.getElementById('errBox').style.display='none';
   try{
     let ok = await callRpc('create_order_secure',{p_package_name:pkgName,p_amount:price,p_act_num:actNum,p_customer_name:custName});
+
+  // رسالة أوتوماتيك للأدمن والعميل
+  try{
+    const _adminPhone="201299991920";
+    const _pkg = (typeof pkgName!=="undefined"?pkgName:(typeof pkg!=="undefined"?pkg:""));
+    const _name = (typeof custName!=="undefined"?custName:(typeof fullName!=="undefined"?fullName:""));
+    const _act = (typeof actNum!=="undefined"?actNum:(typeof phone!=="undefined"?phone:""));
+    const _price = (typeof price!=="undefined"?price:"");
+    await fetch(SB_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SB_KEY,apikey:SB_KEY},body:JSON.stringify({to:_adminPhone,mode:"order_admin",pkg:_pkg,name:_name,actNum:_act,price:_price})});
+    await fetch(SB_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SB_KEY,apikey:SB_KEY},body:JSON.stringify({to:_act,mode:"order_customer",pkg:_pkg,name:_name,actNum:_act,price:_price})});
+  }catch(e){}
     if(ok===false || ok===null) throw new Error('الرصيد غير كافي أو الطلب مرفوض من السيرفر');
     if(typeof ok==='object' && ok!==null && 'success' in ok && !ok.success) throw new Error('الرصيد غير كافي أو الطلب مرفوض من السيرفر');
     document.getElementById('okBox').style.display='block';
