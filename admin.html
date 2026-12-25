@@ -243,7 +243,9 @@ function goMenu(){
   document.getElementById('pages').classList.add('hidden');
   ['boxCharge','boxActivate','boxWithdraw','boxUsers'].forEach(id=>document.getElementById(id).classList.add('hidden'));
 }
+window.addEventListener('popstate',()=>{goMenu()});
 function showTab(t){
+history.pushState({tab:t},'','');
   document.getElementById('menu').classList.add('hidden');
   document.getElementById('pages').classList.remove('hidden');
   let map={charge:'boxCharge',activate:'boxActivate',withdraw:'boxWithdraw',users:'boxUsers'};
