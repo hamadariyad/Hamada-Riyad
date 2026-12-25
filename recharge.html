@@ -165,7 +165,7 @@ async function confirmRecharge(){
   document.getElementById('loadOv').classList.add('show');
   try{
     let shotUrl=await uploadShot();
-    let ok=await callRpc('create_deposit_secure',{p_amount:amt,p_method:curMethodKey,p_from:from,p_shot_url:shotUrl});
+    let ok=await callRpc('create_deposit_secure',{p_amount:amt,p_method:curMethodKey,p_from:from,p_receipt_url:shotUrl});
     if(ok===false || ok===null) throw new Error('الحساب مش مربوط - سجل خروج ودخول تاني مرة واحدة');
     if(typeof ok==='object' && ok!==null && 'success' in ok && !ok.success) throw new Error('الحساب مش مربوط - سجل خروج ودخول تاني مرة واحدة');
     document.getElementById('loadOv').classList.remove('show');
