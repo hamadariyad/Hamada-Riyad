@@ -17,6 +17,16 @@ body{min-height:100vh;padding:12px 14px 150px;background:radial-gradient(circle 
 .cardBody .row b{color:#f0d69a}
 .cardBody .price{font-size:22px;font-weight:800;color:#fff;direction:ltr}.cardBody .price small{font-size:13px;color:#8899b0;font-weight:400}
 .cardBody button{width:100%;background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border:none;padding:13px;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer}
+/* نافذة اختيار ميعاد التفعيل */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center;z-index:10000;padding:12px}
+.modal.show{display:flex}
+.modalBox{width:100%;max-width:420px;background:#0e1c33;border:1px solid rgba(216,181,109,.6);border-radius:22px;padding:20px}
+.modalBox h3{text-align:center;font-size:17px;margin-bottom:6px}
+.modalBox p{text-align:center;color:#aab4c3;font-size:13px;margin-bottom:16px}
+.optBtn{width:100%;padding:14px;border-radius:14px;border:2px solid rgba(216,181,109,.3);background:rgba(255,255,255,.05);color:#fff;font-weight:800;font-size:15px;margin-bottom:10px;cursor:pointer}
+.optBtn.selected{background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border-color:#e8cc8b}
+.confirmBtn{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;font-weight:800;font-size:15px;cursor:pointer;margin-top:6px}
+.cancelBtn{width:100%;padding:12px;border:none;background:transparent;color:#aab4c3;font-weight:700;font-size:13px;cursor:pointer;margin-top:4px}
 .nav{position:fixed;bottom:34px;left:12px;right:12px;background:#0e1c33;border:1px solid rgba(216,181,109,.65);border-radius:28px;display:flex;justify-content:space-between;align-items:center;padding:6px;max-width:420px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:9999}
 .nav a{flex:1;border:none;background:transparent;text-decoration:none;cursor:pointer;text-align:center;padding:9px 2px;border-radius:20px;color:#c0c9d5;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
 .nav a svg{width:22px;height:22px}
@@ -32,6 +42,16 @@ body{min-height:100vh;padding:12px 14px 150px;background:radial-gradient(circle 
 <div class="card"><div class="cardTop"><div class="gb">15 <span>جيجا</span></div><div class="mins">+ 1500 دقيقة</div></div><div class="cardBody"><div class="row"><span>التفعيل القادم</span><b class="act">يوم 1 من الشهر الجاي</b></div><div class="row"><span>السعر</span><span class="price">290 <small>جنيه</small></span></div><button onclick="orderPkg('باقة 15 جيجا + 1500 دقيقة')">شراء الآن</button></div></div>
 <div class="card"><div class="cardTop"><div class="gb">20 <span>جيجا</span></div><div class="mins">+ 1500 دقيقة</div></div><div class="cardBody"><div class="row"><span>التفعيل القادم</span><b class="act">يوم 1 من الشهر الجاي</b></div><div class="row"><span>السعر</span><span class="price">340 <small>جنيه</small></span></div><button onclick="orderPkg('باقة 20 جيجا + 1500 دقيقة')">شراء الآن</button></div></div>
 </div>
+
+<div class="modal" id="actModal"><div class="modalBox">
+<h3>اختر ميعاد التفعيل</h3>
+<p id="modalPkgName"></p>
+<button class="optBtn" id="opt1" onclick="selectDay(1)">📅 يوم 1 من الشهر</button>
+<button class="optBtn" id="opt15" onclick="selectDay(15)">📅 يوم 15 من الشهر</button>
+<button class="confirmBtn" onclick="confirmOrder()">تأكيد ومتابعة</button>
+<button class="cancelBtn" onclick="closeModal()">إلغاء</button>
+</div></div>
+
 <div class="nav"><a href="home.html" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>الرئيسية</span></a><a href="notifications.html" data-nav="notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>الإشعارات</span></a><a href="account.html" data-nav="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg><span>صفحتي</span></a><button class="logoutBtn" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>خروج</span></button></div>
 <div class="brandFooter"><b>Hamada Riyad</b> ©2027</div>
 <script>
@@ -74,7 +94,11 @@ loadPhone();
 function getNextActivation(){let d=new Date().getDate();if(d>=1&&d<=13)return 'يوم 15';if(d>=14&&d<=15)return 'اليوم - يوم 15';return 'يوم 1 من الشهر الجاي';}
 let act=getNextActivation();
 document.querySelectorAll('.act').forEach(e=>e.innerText=act);
-function orderPkg(name){ location.href='subscribe.html?pkg='+encodeURIComponent(name); }
+let selectedPkg=''; let selectedDay=1;
+function orderPkg(name){ selectedPkg=name; selectedDay=1; document.getElementById('modalPkgName').innerText=name; document.getElementById('opt1').classList.add('selected'); document.getElementById('opt15').classList.remove('selected'); document.getElementById('actModal').classList.add('show'); }
+function selectDay(d){ selectedDay=d; document.getElementById('opt1').classList.toggle('selected', d===1); document.getElementById('opt15').classList.toggle('selected', d===15); }
+function closeModal(){ document.getElementById('actModal').classList.remove('show'); }
+function confirmOrder(){ location.href='subscribe.html?pkg='+encodeURIComponent(selectedPkg)+'&activation_day='+selectedDay; }
 async function checkNotifDot(){
   let c=await callRpc('get_unread_count_secure',{});
   let dot=document.getElementById('notifDot');
