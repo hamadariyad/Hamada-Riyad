@@ -19,6 +19,9 @@ select,input{width:100%;padding:13px;border:1px solid rgba(210,220,235,.16);back
 select:focus,input:focus{border-color:#d8b56d}
 select option{background:#17243a}
 .actBox{background:rgba(216,181,109,.12);border:1px solid rgba(216,181,109,.25);border-radius:12px;padding:13px;text-align:center;font-weight:800;font-size:14px;margin-top:12px;color:#f0d69a}
+.dayRow{display:flex;gap:8px;margin-top:10px}
+.dayBtn{flex:1;padding:13px;border-radius:12px;border:2px solid rgba(216,181,109,.3);background:rgba(255,255,255,.05);color:#fff;font-weight:800;cursor:pointer}
+.dayBtn.selected{background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235}
 .err{display:none;background:rgba(220,38,38,.15);border:1px solid rgba(220,38,38,.4);color:#fca5a5;border-radius:12px;padding:11px;text-align:center;font-weight:800;font-size:14px;margin-top:12px}
 .ok{display:none;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);color:#a7f3d0;border-radius:12px;padding:11px;text-align:center;font-weight:800;font-size:14px;margin-top:12px}
 .nav{position:fixed;bottom:14px;left:12px;right:12px;background:#1a2a44;border:1px solid rgba(216,181,109,.25);border-radius:28px;display:flex;justify-content:space-between;align-items:center;padding:8px;max-width:420px;margin:0 auto;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:50}
@@ -43,12 +46,17 @@ select option{background:#17243a}
 <input id="actNum" placeholder="اكتب الرقم اللي هيفعل الباقة عليه - 11 رقم" inputmode="numeric" maxlength="11" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)">
 <label>اسم العميل (اختياري)</label>
 <input id="clientName" placeholder="اسم العميل">
-<div class="actBox">التفعيل القادم: <span id="actTxt">يوم 1 من الشهر الجاي</span></div>
-<div class="err" id="errBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> رصيدك الحالي غير كافي</div>
-<div class="ok" id="okBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> تم ارسال طلبك بنجاح</div>
+<label>ميعاد التفعيل</label>
+<div class="dayRow">
+<button type="button" class="dayBtn" id="day1Btn" onclick="setDay(1)">📅 يوم 1</button>
+<button type="button" class="dayBtn" id="day15Btn" onclick="setDay(15)">📅 يوم 15</button>
+</div>
+<div class="actBox">التفعيل القادم: <span id="actTxt">يوم 1</span></div>
+<div class="err" id="errBox">رصيدك الحالي غير كافي</div>
+<div class="ok" id="okBox">تم ارسال طلبك بنجاح</div>
 <button class="btnGold" id="sendBtn" onclick="checkAndSubscribe()">ارسال طلب</button>
 </div>
-<div class="nav"><a href="home.html" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>الرئيسية</span></a><a href="notifications.html" data-nav="notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>الإشعارات</span></a><a href="account.html" data-nav="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg><span>صفحتي</span></a><button class="logoutBtn" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>خروج</span></button></div>
+<div class="nav"><a href="home.html"><span>الرئيسية</span></a><a href="notifications.html"><span>الإشعارات</span></a><a href="account.html"><span>صفحتي</span></a></div>
 <script>
 const SUPA_URL = "https://pmclqzwwbednvytijrsh.supabase.co";
 const SB_URL = SUPA_URL;
@@ -61,30 +69,20 @@ async function tryRefreshToken(){
   try{
     let r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
     let j=await r.json();
-    if(r.ok && j.access_token){
-      sessionStorage.setItem('sb_token',j.access_token);
-      if(j.refresh_token) sessionStorage.setItem('sb_refresh_token',j.refresh_token);
-      return j.access_token;
-    }
+    if(r.ok && j.access_token){ sessionStorage.setItem('sb_token',j.access_token); if(j.refresh_token) sessionStorage.setItem('sb_refresh_token',j.refresh_token); return j.access_token; }
   }catch(e){}
   return null;
 }
 async function callRpc(name,body){
   let r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body||{})});
-  if(!r.ok){
-    let nt=await tryRefreshToken();
-    if(nt) r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body||{})});
-  }
+  if(!r.ok){ let nt=await tryRefreshToken(); if(nt) r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body||{})}); }
   if(!r.ok) throw new Error('RPC failed: '+name);
   let j=await r.json().catch(()=>null);
   if(Array.isArray(j)) return j[0] ?? null;
   if(j && typeof j==='object' && 'result' in j) return j.result;
   return j;
 }
-async function callRpcSafe(name,body){
-  try{ return await callRpc(name,body); }catch(e){ return null; }
-}
-async function doLogout(){ let t=getToken(); if(t){ try{ await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}); }catch(e){} } sessionStorage.clear(); location.href='index.html'}
+async function callRpcSafe(name,body){ try{ return await callRpc(name,body); }catch(e){ return null; } }
 let myName='';
 async function loadProfile(){
   let p=await callRpcSafe('get_my_profile_secure',{});
@@ -93,8 +91,10 @@ async function loadProfile(){
   if(p.name){ myName=p.name; if(!document.getElementById('clientName').value) document.getElementById('clientName').value=p.name; }
 }
 loadProfile();
-function getNextActivation(){let d=new Date().getDate();if(d>=1&&d<=13)return 'يوم 15';if(d>=14&&d<=15)return 'اليوم - يوم 15';return 'يوم 1 من الشهر الجاي';}
-document.getElementById('actTxt').innerText=getNextActivation();
+let urlDay = parseInt(new URLSearchParams(location.search).get('activation_day')||'1');
+let selectedDay = (urlDay===15)?15:1;
+function setDay(d){ selectedDay=d; document.getElementById('day1Btn').classList.toggle('selected', d===1); document.getElementById('day15Btn').classList.toggle('selected', d===15); document.getElementById('actTxt').innerText='يوم '+d; }
+setDay(selectedDay);
 let bal=0;
 async function loadBal(){
   let v=await callRpcSafe('get_balance_secure',{});
@@ -116,47 +116,25 @@ async function checkAndSubscribe(){
   let custName = document.getElementById('clientName').value.trim() || myName || '';
   if(!/^01[0-9]{9}$/.test(actNum)){alert('رقم التفعيل لازم يكون 11 رقم ويبدأ بـ 01');return;}
   await loadBal();
-  if(bal < price){
-    document.getElementById('errBox').style.display='block';
-    document.getElementById('okBox').style.display='none';
-    return;
-  }
+  if(bal < price){ document.getElementById('errBox').style.display='block'; document.getElementById('okBox').style.display='none'; return; }
   btn.disabled=true; btn.innerText='جاري الارسال...';
   document.getElementById('errBox').style.display='none';
   try{
-    let ok = await callRpc('create_order_secure',{p_package_name:pkgName,p_amount:price,p_act_num:actNum,p_customer_name:custName});
-
-  // رسالة أوتوماتيك للأدمن والعميل
-  try{
-    const _adminPhone="201299991920";
-    const _pkg = (typeof pkgName!=="undefined"?pkgName:(typeof pkg!=="undefined"?pkg:""));
-    const _name = (typeof custName!=="undefined"?custName:(typeof fullName!=="undefined"?fullName:""));
-    const _act = (typeof actNum!=="undefined"?actNum:(typeof phone!=="undefined"?phone:""));
-    const _price = (typeof price!=="undefined"?price:"");
-    await fetch(SB_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SB_KEY,apikey:SB_KEY},body:JSON.stringify({to:_adminPhone,mode:"order_admin",pkg:_pkg,name:_name,actNum:_act,price:_price})});
-    await fetch(SB_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SB_KEY,apikey:SB_KEY},body:JSON.stringify({to:_act,mode:"order_customer",pkg:_pkg,name:_name,actNum:_act,price:_price})});
-  }catch(e){}
+    let ok = await callRpc('create_order_secure',{p_package_name:pkgName,p_amount:price,p_act_num:actNum,p_customer_name:custName,p_activation_day:selectedDay});
+    try{
+      const _adminPhone="201299991920";
+      await fetch(SB_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SB_KEY,apikey:SB_KEY},body:JSON.stringify({to:_adminPhone,mode:"order_admin",pkg:pkgName,name:custName,actNum:actNum,price:price})});
+      await fetch(SB_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SB_KEY,apikey:SB_KEY},body:JSON.stringify({to:actNum,mode:"order_customer",pkg:pkgName,name:custName,actNum:actNum,price:price})});
+    }catch(e){}
     if(ok===false || ok===null) throw new Error('الرصيد غير كافي أو الطلب مرفوض من السيرفر');
     if(typeof ok==='object' && ok!==null && 'success' in ok && !ok.success) throw new Error('الرصيد غير كافي أو الطلب مرفوض من السيرفر');
     document.getElementById('okBox').style.display='block';
     await loadBal();
-    let act = getNextActivation();
-    let actDay = act.includes('15') ? '15' : '1';
-    let msg = 'تم حجز الباقة بنجاح\n\n' + 'الرقم: ' + actNum + '\n' + 'الباقة: ' + gb + '\n' + 'الدقائق: 1500\n\n' + 'ميعاد تنفيذ الطلب: يوم ' + actDay + ' من كل شهر\n\n' + 'في حالة عدم تفعيل الباقة في نفس الميعاد المحجوز، سيتم ترحيل الطلب تلقائيًا إلى أقرب ميعاد متاح.\n\n' + 'المواعيد المتاحة: 1  - 15\n\n' + 'https://hamada-riyad.xyz/';
-    setTimeout(()=>{ window.open('https://wa.me/201141155147?text='+encodeURIComponent(msg),'_blank'); btn.disabled=false; btn.innerText='ارسال طلب'; location.href='notifications.html'; },600);
+    let msg = 'تم حجز الباقة بنجاح\n\n' + 'الرقم: ' + actNum + '\n' + 'الباقة: ' + gb + '\n' + 'الدقائق: 1500\n\n' + 'ميعاد تنفيذ الطلب: يوم ' + selectedDay + ' من كل شهر\n\n' + 'المواعيد المتاحة: 1 - 15\n\n' + 'https://hamada-riyad.xyz/';
+    setTimeout(()=>{ window.open('https://wa.me/201141155147?text='+encodeURIComponent(msg),'_blank'); btn.disabled=false; btn.innerText='ارسال طلب'; location.href='my-requests.html?tab=activation'; },600);
   }catch(e){
     btn.disabled=false; btn.innerText='ارسال طلب';
     alert('حصل خطأ في تسجيل الطلب: '+e.message);
   }
 }
-async function checkNotifDot(){
-  let c=await callRpcSafe('get_unread_count_secure',{});
-  let dot=document.getElementById('notifDot');
-  if(!dot) return;
-  c=typeof c==='number'?c:0;
-  if(c>0){ dot.style.display='flex'; dot.innerText = c>99 ? '99+' : String(c); }
-  else { dot.style.display='none'; }
-}
-checkNotifDot();
-setInterval(checkNotifDot, 30000);
 </script></body></html>
