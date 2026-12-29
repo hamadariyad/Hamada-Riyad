@@ -58,7 +58,13 @@ input.search::placeholder{color:#8899b0}
 <div id="pages" class="hidden">
 <button class="backBtn" onclick="goMenu()">رجوع للقايمة</button>
 <div id="boxCharge" class="hidden"><div class="card"><h3>طلبات الشحن - <span id="countCharge">0</span></h3><div id="listCharge"></div></div></div>
-<div id="boxActivate" class="hidden"><div class="card"><h3>طلبات التفعيل - <span id="countActive">0</span></h3><div id="listActive"></div></div></div>
+<div id="boxActivate" class="hidden"><div class="card"><h3>طلبات التفعيل - <span id="countActive">0</span></h3>
+<div style="display:flex;gap:8px;margin:10px 0">
+<button style="background:#e8cc8b;color:#172235" onclick="filterAct(1)">يوم 1</button>
+<button style="background:#e8cc8b;color:#172235" onclick="filterAct(15)">يوم 15</button>
+<button style="background:rgba(255,255,255,.1);color:#fff" onclick="filterAct(0)">الكل</button>
+</div>
+<div id="listActive"></div></div></div>
 <div id="boxWithdraw" class="hidden"><div class="card"><h3>طلبات السحب - <span id="countWithdraw">0</span></h3><div id="listWithdraw"></div></div></div>
 <div id="boxUsers" class="hidden"><div class="card"><h3>كل اللي سجلوا - <span id="countUsers">0</span></h3><input class="search" id="searchUser" placeholder="ابحث بالاسم او رقم الموبايل..." oninput="renderUsers()"><div id="listUsers"></div></div></div>
 <button class="btnRed" onclick="logoutAdmin()">تسجيل خروج</button>
@@ -80,7 +86,6 @@ input.search::placeholder{color:#8899b0}
 </div></div>
 <script>
 if(location.protocol!=='https:' && location.hostname!=='localhost' && location.hostname!=='127.0.0.1'){location.replace('https://'+location.host+location.pathname+location.search);}
-// --- كاسر حلقة الرفرش للأدمن ---
 let LOOP_BROKEN = false;
 (function(){
   try{
@@ -142,11 +147,8 @@ function formatPhoneEG(to){
   if(p.length===10 && p.startsWith('1')) p = '20' + p;
   return p;
 }
-// القاعدة: أي اشعار يروح لرقم الحساب اللي العميل عامل بيه الأكونت
-// مش رقم التحويل ولا رقم السحب ولا رقم التفعيل
 function getClientPhone(obj){
   if(!obj) return '';
-  // 1. الأول دور على العميل بـ user_id في قايمة المستخدمين
   let uid = obj.user_id || obj.userId || obj.owner_id || obj.account_id || obj.profile_id;
   if(uid && typeof usersList !== 'undefined'){
     let u = (usersList||[]).find(x => String(x.id) === String(uid) || String(x.user_id) === String(uid));
@@ -155,7 +157,6 @@ function getClientPhone(obj){
       if(f && f.length >= 12) return f;
     }
   }
-  // 2. لو مفيش user_id، دور بالاسم في قايمة المستخدمين
   let name = obj.customer_name || obj.user_name || obj.name;
   if(name && typeof usersList !== 'undefined'){
     let u = (usersList||[]).find(x => (x.name||'').trim() === String(name).trim());
@@ -164,7 +165,6 @@ function getClientPhone(obj){
       if(f && f.length >= 12) return f;
     }
   }
-  // 3. آخر حل: رقم الحساب الصريح بس، مش أرقام التحويل
   let candidates = [obj.account_phone, obj.user_phone, obj.accountPhone];
   for(let c of candidates){
     let f = formatPhoneEG(c);
@@ -191,7 +191,6 @@ async function sendWhatsAppAuto(to, body){
     return false;
   }catch(e){ console.log("UltraMsg error", e); return false; }
 }
-// دي اللي بتبعت أي اشعار للعميل - أوتوماتيك ولو فشل تفتح wa.me
 async function notifyClient(phone, body){
   if(!phone){
     showPop('err','رقم الحساب مش موجود','الطلب اتنفذ بس رقم حساب العميل مش موجود في قايمة المستخدمين، فمعرفناش نبعتله واتساب');
@@ -290,15 +289,19 @@ function renderCharge(){
     return '<div class="req"><b>شحن رصيد - '+esc(d.amount)+' جنيه</b> '+badge+'<p>رقم العميل: '+esc(d.sender_phone)+'<br>طريقة الدفع: '+methodName+'<br>رقم اللي حوّل منه: '+esc(d.sender_phone||'')+'<br>'+esc(new Date(d.created_at).toLocaleString('ar-EG'))+'</p>'+shotHtml+btns+'</div>';
   }).join('');
 }
+let actFilter = 0;
+function filterAct(d){ actFilter = d; renderActive(); }
 function renderActive(){
-  let list=ordersList||[];
+  let all = ordersList||[];
+  let list = actFilter===0 ? all : all.filter(r => String(r.activation_day||r.activationDay||'')===String(actFilter) || (actFilter===1 && !r.activation_day));
   document.getElementById('countActive').innerText=list.length;
-  document.getElementById('cActive').innerText='('+list.length+')';
-  if(!list.length){ document.getElementById('listActive').innerHTML='<p style="text-align:center;color:#8899b0;padding:20px">لسه مفيش طلبات تفعيل</p>'; return; }
+  document.getElementById('cActive').innerText='('+all.length+')';
+  if(!list.length){ document.getElementById('listActive').innerHTML='<p style="text-align:center;color:#8899b0;padding:20px">لسه مفيش طلبات في القسم ده</p>'; return; }
   document.getElementById('listActive').innerHTML=list.map(r=>{
     let badge=r.status==='approved'?'<span class="badge done">تم التأكيد</span>':r.status==='rejected'?'<span class="badge no">مرفوض</span>':'<span class="badge wait">معلق - مستنيك</span>';
+    let day = r.activation_day || r.activationDay || r.activation || '1';
     let btns=r.status==='pending'?'<div class="row"><button class="btnGreen" onclick="approveReq(\''+esc(r.id)+'\')">تأكيد</button><button class="btnRed" onclick="rejectReq(\''+esc(r.id)+'\')">رفض</button></div><button class="waBtn" onclick="chatReq(\''+esc(r.id)+'\')">كلم العميل واتساب</button>':'';
-    return '<div class="req"><b>تفعيل - '+esc(r.price||r.amount||'')+' جنيه</b> '+badge+'<p>'+esc(r.customer_name||r.user_name||'عميل')+'<br>رقم العميل: '+esc(r.phone||r.user_phone||'')+'<br>الباقة: '+esc(r.product||r.package_name||'')+'<br>'+esc(new Date(r.created_at).toLocaleString('ar-EG'))+'</p>'+btns+'</div>';
+    return '<div class="req"><b>تفعيل - '+esc(r.price||r.amount||'')+' جنيه</b> '+badge+'<p>'+esc(r.customer_name||r.user_name||'عميل')+'<br>رقم العميل: '+esc(r.phone||r.user_phone||'')+'<br>الباقة: '+esc(r.product||r.package_name||'')+'<br>📅 ميعاد التفعيل: <b style="color:#f0d69a">يوم '+day+'</b><br>'+esc(new Date(r.created_at).toLocaleString('ar-EG'))+'</p>'+btns+'</div>';
   }).join('');
 }
 function renderWithdraw(){
