@@ -37,7 +37,9 @@ async function callRpc(name,body){
   if(Array.isArray(j)) return j;
   return j;
 }
-let tab = new URLSearchParams(location.search).get('tab')==='renewal' ? 'renewal' : 'activation';
+let _p = new URLSearchParams(location.search);
+let _t = _p.get('type') || _p.get('tab');
+let tab = _t==='renewal' ? 'renewal' : 'activation';
 let day = 1;
 let orders = [];
 function setTab(t){ tab=t; document.getElementById('tabAct').classList.toggle('active',t==='activation'); document.getElementById('tabRen').classList.toggle('active',t==='renewal'); document.getElementById('subTabs').style.display = t==='activation'?'flex':'none'; render(); }
@@ -71,7 +73,6 @@ function render(){
       return '<div class="card"><b>'+esc(o.product||o.package_name||'باقة اتصالات')+'</b> '+badge+'<p>الرقم: '+esc(o.phone||o.act_num||o.user_phone||'')+'<br>ميعاد التفعيل: يوم '+d+'<br>السعر: '+esc(o.price||o.amount||'')+' جنيه<br>'+esc(o.created_at?new Date(o.created_at).toLocaleString('ar-EG'):'')+'</p></div>';
     }).join('');
   } else {
-    // التجديد: كل رقم لوحده، من الطلبات المقبولة فقط
     let approved = orders.filter(o=>o.status==='approved');
     let byPhone={};
     approved.forEach(o=>{
