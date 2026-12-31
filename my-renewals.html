@@ -39,9 +39,36 @@ function getToken(){return sessionStorage.getItem('sb_token')||''}
 function openLogout(){document.getElementById('logoutOverlay').classList.add('show');}
 function closeLogout(){document.getElementById('logoutOverlay').classList.remove('show');}
 async function doLogout(){ try{ let t=getToken(); if(t){ await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}); } }catch(e){} sessionStorage.clear(); location.replace('index.html'); }
-async function callRpc(name,body){ let r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+getToken(),'Content-Type':'application/json'},body:JSON.stringify(body||{})}); if(!r.ok) return null; let j=await r.json().catch(()=>null); if(Array.isArray(j)) return j; return j; }
+async function tryRefresh(){
+  let rt=sessionStorage.getItem('sb_refresh_token'); if(!rt) return false;
+  try{ let r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})}); let j=await r.json(); if(r.ok&&j.access_token){ sessionStorage.setItem('sb_token',j.access_token); if(j.refresh_token) sessionStorage.setItem('sb_refresh_token',j.refresh_token); return true; } }catch(e){}
+  return false;
+}
+async function callRpc(name){
+  let r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+getToken(),'Content-Type':'application/json'},body:'{}'});
+  if(!r.ok){ let ok=await tryRefresh(); if(ok){ r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+getToken(),'Content-Type':'application/json'},body:'{}'}); } }
+  if(!r.ok) return null;
+  let j=await r.json().catch(()=>null);
+  if(Array.isArray(j)) return j;
+  if(j && Array.isArray(j.data)) return j.data;
+  if(j && typeof j==='object') return [j];
+  return [];
+}
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function nextRenewalDate(dayNum){ let now=new Date(); let y=now.getFullYear(), m=now.getMonth(); let d=new Date(y,m,dayNum); if(d < now) d=new Date(y,m+1,dayNum); return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}); }
-async function load(){ let data=await callRpc('list_my_orders_secure',{}); if(!data) data=await callRpc('get_my_orders_secure',{}); if(!data) data=await callRpc('list_all_orders_secure',{}); let orders=Array.isArray(data)?data:[STRIPPED] let approved=orders.filter(o=>o.status==='approved'); let byPhone={}; approved.forEach(o=>{ let ph=o.phone||o.act_num||o.user_phone||''; if(!ph) return; if(!byPhone[ph]) byPhone[ph]=[]; byPhone[ph].push(o); }); let phones=Object.keys(byPhone); let listEl=document.getElementById('list'); if(!phones.length){ listEl.innerHTML='<div class="empty">لسه مفيش باقات مفعلة للتجديد</div>'; return; } listEl.innerHTML=phones.map(ph=>{ let arr=byPhone[ph]; let last=arr[arr.length-1]; let d=parseInt(last.activation_day||last.activationDay||1); return '<div class="card"><b>رقم: '+esc(ph)+'</b><p>الباقة: '+esc(last.product||last.package_name||'')+'<br>ميعاد التفعيل: يوم '+d+'<br>التجديد الجاي: '+nextRenewalDate(d)+'<br>عدد الباقات على الرقم ده: '+arr.length+'</p><button class="renewBtn" onclick="location.href=\'subscribe.html?pkg='+encodeURIComponent(last.product||'')+'&activation_day='+d+'\'">تجديد نفس الباقة</button></div>'; }).join(''); }
-load();
+async function load(){
+  let listEl=document.getElementById('list');
+  let orders=[];
+  let names=['list_my_orders_secure','get_my_orders_secure','list_all_orders_secure','get_my_orders'];
+  for(let n of names){ let d=await callRpc(n); if(d && d.length){ orders=d; break; } }
+  if(!orders.length){ listEl.innerHTML='<div class="empty">لسه مفيش باقات مفعلة للتجديد</div>'; return; }
+  let approved=orders.filter(o=>o.status==='approved');
+  if(!approved.length){ listEl.innerHTML='<div class="empty">لسه مفيش باقات مفعلة للتجديد<br><span style="font-size:12px">عندك '+orders.length+' طلب بس لسه متقبلش</span></div>'; return; }
+  let byPhone={};
+  approved.forEach(o=>{ let ph=o.phone||o.act_num||o.user_phone||o.phone_number||''; if(!ph) return; if(!byPhone[ph]) byPhone[ph]=[]; byPhone[ph].push(o); });
+  let phones=Object.keys(byPhone);
+  if(!phones.length){ listEl.innerHTML='<div class="empty">لسه مفيش باقات مفعلة للتجديد</div>'; return; }
+  listEl.innerHTML=phones.map(ph=>{ let arr=byPhone[ph]; let last=arr[arr.length-1]; let d=parseInt(last.activation_day||last.activationDay||1)||1; return '<div class="card"><b>رقم: '+esc(ph)+'</b><p>الباقة: '+esc(last.product||last.package_name||'')+'<br>ميعاد التفعيل: يوم '+d+'<br>التجديد الجاي: '+nextRenewalDate(d)+'<br>عدد الباقات على الرقم ده: '+arr.length+'</p><button class="renewBtn" onclick="location.href=\'subscribe.html?pkg='+encodeURIComponent(last.product||'')+'&activation_day='+d+'\'">تجديد نفس الباقة</button></div>'; }).join('');
+}
+load().catch(e=>{ document.getElementById('list').innerHTML='<div class="empty">حصل خطأ في التحميل، اعمل ريفريش<br>'+e.message+'</div>'; });
 </script></body></html>
