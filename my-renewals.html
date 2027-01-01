@@ -2,73 +2,40 @@
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>طلبات التجديد</title><style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
 body{min-height:100vh;padding:12px 14px 150px;background:#0a1428;color:#f7f3e9}
-.top{max-width:420px;margin:0 auto;padding:10px 2px}
-.back{color:#aab4c3;font-size:13px;cursor:pointer}
+.top{max-width:420px;margin:0 auto;padding:10px 2px}.back{color:#aab4c3;font-size:13px;cursor:pointer}
 h2{max-width:420px;margin:10px auto;text-align:center}
 .list{max-width:420px;margin:12px auto;display:flex;flex-direction:column;gap:12px}
 .card{background:linear-gradient(160deg,#1d2b41,#111c2d);border:1px solid rgba(216,181,109,.25);border-radius:18px;padding:16px}
-.card b{color:#fff;font-size:15px}
-.card p{color:#aab4c3;font-size:13px;line-height:1.8;margin-top:6px}
+.card b{color:#fff;font-size:15px}.card p{color:#aab4c3;font-size:13px;line-height:1.8;margin-top:6px}
 .empty{text-align:center;color:#8899b0;padding:30px}
 .renewBtn{width:100%;margin-top:10px;padding:12px;border:none;border-radius:12px;background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;font-weight:800;cursor:pointer}
 .nav{position:fixed;bottom:34px;left:12px;right:12px;background:#0e1c33;border:1px solid rgba(216,181,109,.65);border-radius:28px;display:flex;justify-content:space-between;align-items:center;padding:6px;max-width:420px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:9999}
 .nav a,.nav button{flex:1;border:none;background:transparent;text-decoration:none;cursor:pointer;text-align:center;padding:9px 2px;border-radius:20px;color:#c0c9d5;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit}
-.nav a svg,.nav button svg{width:22px;height:22px}
-.nav .logoutBtn{color:#fca5a5}
-.brandFooter{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:11px;font-weight:700;color:#8899b0;z-index:9998;pointer-events:none}
-.brandFooter b{color:#f0d69a}
-.logoutOverlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:10001;padding:20px}
-.logoutOverlay.show{display:flex}
-.logoutBox{background:#fff;border-radius:20px;padding:22px 18px;text-align:center;max-width:320px;width:100%;color:#172235}
-.logoutBox b{font-size:16px}.logoutBox p{font-size:13px;color:#64748b;margin-top:6px}
-.logoutBox .row{display:flex;gap:10px;margin-top:16px}
-.logoutBox .row button{flex:1;padding:12px;border-radius:12px;border:none;font-weight:800;cursor:pointer;font-size:14px}
-.logoutBox .yes{background:#ef4444;color:#fff}.logoutBox .no{background:#e2e8f0;color:#172235}
+.nav a svg,.nav button svg{width:22px;height:22px}.nav .logoutBtn{color:#fca5a5}
+.brandFooter{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:11px;font-weight:700;color:#8899b0;z-index:9998;pointer-events:none}.brandFooter b{color:#f0d69a}
 </style></head><body>
 <script>if(sessionStorage.getItem('isLogged')!=='1'){location.href='index.html'}</script>
 <div class="top"><div class="back" onclick="location.href='home.html'">‹ رجوع للرئيسية</div></div>
 <h2>طلبات التجديد</h2>
 <div class="list" id="list"><div class="empty">جاري التحميل...</div></div>
-<div class="nav"><a href="home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>الرئيسية</span></a><a href="notifications.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>الإشعارات</span></a><a href="account.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg><span>صفحتي</span></a><button class="logoutBtn" onclick="openLogout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>خروج</span></button></div>
+<div class="nav"><a href="home.html"><span>الرئيسية</span></a><a href="notifications.html"><span>الإشعارات</span></a><a href="account.html"><span>صفحتي</span></a><button class="logoutBtn" onclick="sessionStorage.clear();location.href='index.html'"><span>خروج</span></button></div>
 <div class="brandFooter"><b>Hamada Riyad</b> ©2027</div>
-<div class="logoutOverlay" id="logoutOverlay"><div class="logoutBox"><b>تسجيل الخروج؟</b><p>متأكد انك عايز تخرج من حسابك؟</p><div class="row"><button class="no" onclick="closeLogout()">إلغاء</button><button class="yes" onclick="doLogout()">خروج</button></div></div></div>
 <script>
 const SB_URL="https://pmclqzwwbednvytijrsh.supabase.co";
 const SB_KEY="sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
 function getToken(){return sessionStorage.getItem('sb_token')||''}
-function openLogout(){document.getElementById('logoutOverlay').classList.add('show');}
-function closeLogout(){document.getElementById('logoutOverlay').classList.remove('show');}
-async function doLogout(){ try{ let t=getToken(); if(t){ await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}); } }catch(e){} sessionStorage.clear(); location.replace('index.html'); }
-async function tryRefresh(){
-  let rt=sessionStorage.getItem('sb_refresh_token'); if(!rt) return false;
-  try{ let r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})}); let j=await r.json(); if(r.ok&&j.access_token){ sessionStorage.setItem('sb_token',j.access_token); if(j.refresh_token) sessionStorage.setItem('sb_refresh_token',j.refresh_token); return true; } }catch(e){}
-  return false;
-}
-async function callRpc(name){
-  let r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+getToken(),'Content-Type':'application/json'},body:'{}'});
-  if(!r.ok){ let ok=await tryRefresh(); if(ok){ r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+getToken(),'Content-Type':'application/json'},body:'{}'}); } }
-  if(!r.ok) return null;
-  let j=await r.json().catch(()=>null);
-  if(Array.isArray(j)) return j;
-  if(j && Array.isArray(j.data)) return j.data;
-  if(j && typeof j==='object') return [j];
-  return [];
-}
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function nextRenewalDate(dayNum){ let now=new Date(); let y=now.getFullYear(), m=now.getMonth(); let d=new Date(y,m,dayNum); if(d < now) d=new Date(y,m+1,dayNum); return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}); }
+function getDay(o){ let v=o.activation_day ?? o.activationDay ?? o.activation_date ?? o.day ?? null; if(v==null) return 1; if(typeof v==='number') return v; let m=String(v).match(/(\d{4})-(\d{2})-(\d{2})/); if(m) return parseInt(m[3]); let n=parseInt(v); return isNaN(n)?1:n; }
+function nextRenewalDate(d){ let now=new Date(); let dt=new Date(now.getFullYear(),now.getMonth(),d); if(dt < now) dt=new Date(now.getFullYear(),now.getMonth()+1,d); return dt.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}); }
 async function load(){
-  let listEl=document.getElementById('list');
-  let orders=[];
-  let names=['list_my_orders_secure','get_my_orders_secure','list_all_orders_secure','get_my_orders'];
-  for(let n of names){ let d=await callRpc(n); if(d && d.length){ orders=d; break; } }
-  if(!orders.length){ listEl.innerHTML='<div class="empty">لسه مفيش باقات مفعلة للتجديد</div>'; return; }
-  let approved=orders.filter(o=>o.status==='approved');
-  if(!approved.length){ listEl.innerHTML='<div class="empty">لسه مفيش باقات مفعلة للتجديد<br><span style="font-size:12px">عندك '+orders.length+' طلب بس لسه متقبلش</span></div>'; return; }
-  let byPhone={};
-  approved.forEach(o=>{ let ph=o.phone||o.act_num||o.user_phone||o.phone_number||''; if(!ph) return; if(!byPhone[ph]) byPhone[ph]=[]; byPhone[ph].push(o); });
+  let r=await fetch(SB_URL+'/rest/v1/rpc/list_my_orders_secure',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+getToken(),'Content-Type':'application/json'},body:'{}'});
+  if(!r.ok){ document.getElementById('list').innerHTML='<div class="empty">فشل التحميل - اعمل ريفريش</div>'; return; }
+  let j=await r.json(); let orders=Array.isArray(j)?j:[];
+  let approved=orders.filter(o=>(o.status||'').toLowerCase()==='approved');
+  if(!approved.length){ document.getElementById('list').innerHTML='<div class="empty">لسه مفيش باقات مفعلة للتجديد<br>عندك '+orders.length+' طلب، بس لسه متقبلش</div>'; return; }
+  let byPhone={}; approved.forEach(o=>{ let ph=o.target_phone||o.phone||o.act_num||''; if(!ph) return; if(!byPhone[ph]) byPhone[ph]=[]; byPhone[ph].push(o); });
   let phones=Object.keys(byPhone);
-  if(!phones.length){ listEl.innerHTML='<div class="empty">لسه مفيش باقات مفعلة للتجديد</div>'; return; }
-  listEl.innerHTML=phones.map(ph=>{ let arr=byPhone[ph]; let last=arr[arr.length-1]; let d=parseInt(last.activation_day||last.activationDay||1)||1; return '<div class="card"><b>رقم: '+esc(ph)+'</b><p>الباقة: '+esc(last.product||last.package_name||'')+'<br>ميعاد التفعيل: يوم '+d+'<br>التجديد الجاي: '+nextRenewalDate(d)+'<br>عدد الباقات على الرقم ده: '+arr.length+'</p><button class="renewBtn" onclick="location.href=\'subscribe.html?pkg='+encodeURIComponent(last.product||'')+'&activation_day='+d+'\'">تجديد نفس الباقة</button></div>'; }).join('');
+  document.getElementById('list').innerHTML=phones.map(ph=>{ let arr=byPhone[ph]; let last=arr[arr.length-1]; let d=getDay(last); return '<div class="card"><b>رقم: '+esc(ph)+'</b><p>الباقة: '+esc(last.package_name||last.service||'')+'<br>ميعاد التفعيل: يوم '+d+'<br>التجديد الجاي: '+nextRenewalDate(d)+'<br>عدد الباقات على الرقم ده: '+arr.length+'</p><button class="renewBtn" onclick="location.href=\'subscribe.html?pkg='+encodeURIComponent(last.package_name||'')+'&activation_day='+d+'\'">تجديد نفس الباقة</button></div>'; }).join('');
 }
-load().catch(e=>{ document.getElementById('list').innerHTML='<div class="empty">حصل خطأ في التحميل، اعمل ريفريش<br>'+e.message+'</div>'; });
+load();
 </script></body></html>
