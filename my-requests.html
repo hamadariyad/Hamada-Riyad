@@ -2,8 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>طلبات التفعيل</title><style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
 body{min-height:100vh;padding:12px 14px 150px;background:#0a1428;color:#f7f3e9}
-.top{max-width:420px;margin:0 auto;padding:10px 2px}
-.back{color:#aab4c3;font-size:13px;cursor:pointer}
+.top{max-width:420px;margin:0 auto;padding:10px 2px}.back{color:#aab4c3;font-size:13px;cursor:pointer}
 h2{max-width:420px;margin:10px auto;text-align:center}
 .subTabs{max-width:420px;margin:12px auto;display:flex;gap:8px}
 .subTabs button{flex:1;padding:11px;border-radius:12px;border:1px solid rgba(216,181,109,.4);background:transparent;color:#fff;font-weight:800;cursor:pointer}
@@ -15,64 +14,49 @@ h2{max-width:420px;margin:10px auto;text-align:center}
 .badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
 .wait{background:rgba(245,158,11,.15);color:#fde68a}.done{background:rgba(34,197,94,.15);color:#a7f3d0}.no{background:rgba(220,38,38,.15);color:#fca5a5}
 .empty{text-align:center;color:#8899b0;padding:30px}
-.debug{max-width:420px;margin:10px auto;background:#111;color:#fca5a5;font-size:11px;padding:10px;border-radius:10px;direction:ltr;text-align:left;white-space:pre-wrap;display:none}
 .nav{position:fixed;bottom:34px;left:12px;right:12px;background:#0e1c33;border:1px solid rgba(216,181,109,.65);border-radius:28px;display:flex;justify-content:space-between;align-items:center;padding:6px;max-width:420px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:9999}
 .nav a,.nav button{flex:1;border:none;background:transparent;text-decoration:none;cursor:pointer;text-align:center;padding:9px 2px;border-radius:20px;color:#c0c9d5;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit}
-.nav a svg,.nav button svg{width:22px;height:22px}
-.nav .logoutBtn{color:#fca5a5}
-.brandFooter{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:11px;font-weight:700;color:#8899b0;z-index:9998;pointer-events:none}
-.brandFooter b{color:#f0d69a}
+.nav a svg,.nav button svg{width:22px;height:22px}.nav .logoutBtn{color:#fca5a5}
+.brandFooter{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:11px;font-weight:700;color:#8899b0;z-index:9998;pointer-events:none}.brandFooter b{color:#f0d69a}
 </style></head><body>
 <script>if(sessionStorage.getItem('isLogged')!=='1'){location.href='index.html'}</script>
 <div class="top"><div class="back" onclick="location.href='home.html'">‹ رجوع للرئيسية</div></div>
 <h2>طلبات التفعيل</h2>
 <div class="subTabs"><button id="sub1" class="active" onclick="setDay(1)">يوم 1</button><button id="sub15" onclick="setDay(15)">يوم 15</button></div>
 <div class="list" id="list"><div class="empty">جاري التحميل...</div></div>
-<div class="debug" id="debug"></div>
 <div class="nav"><a href="home.html"><span>الرئيسية</span></a><a href="notifications.html"><span>الإشعارات</span></a><a href="account.html"><span>صفحتي</span></a><button class="logoutBtn" onclick="sessionStorage.clear();location.href='index.html'"><span>خروج</span></button></div>
 <div class="brandFooter"><b>Hamada Riyad</b> ©2027</div>
 <script>
 const SB_URL="https://pmclqzwwbednvytijrsh.supabase.co";
 const SB_KEY="sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
 function getToken(){return sessionStorage.getItem('sb_token')||''}
-let day=1, orders=[], logs=[];
-function log(m){ logs.push(m); let d=document.getElementById('debug'); d.style.display='block'; d.innerText=logs.join('\n'); }
+let day=1, orders=[];
 function setDay(d){ day=d; document.getElementById('sub1').classList.toggle('active',d===1); document.getElementById('sub15').classList.toggle('active',d===15); render(); }
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-async function tryRpc(name){
-  try{
-    let r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+getToken(),'Content-Type':'application/json'},body:'{}'});
-    let txt=await r.text();
-    log(name+' -> '+r.status+' : '+txt.slice(0,200));
-    if(!r.ok) return null;
-    let j=JSON.parse(txt);
-    if(Array.isArray(j)) return j;
-    if(j && Array.isArray(j.data)) return j.data;
-    if(j && typeof j==='object') return [j];
-    return [];
-  }catch(e){ log(name+' ERROR '+e.message); return null; }
+// بيجيب يوم التفعيل من أي اسم محتمل، ولو مش موجود بيجيبه من تاريخ الإنشاء
+function getDay(o){
+  let v=o.activation_day ?? o.activationDay ?? o.activation_day_num ?? o.day ?? o.activation_date ?? o.activationDate ?? o.activation_at ?? null;
+  if(v==null) return 1;
+  if(typeof v==='number') return v;
+  let s=String(v);
+  let m=s.match(/(\d{4})-(\d{2})-(\d{2})/); if(m) return parseInt(m[3]);
+  let n=parseInt(s); return isNaN(n)?1:n;
 }
-async function tryTable(table){
-  try{
-    let r=await fetch(SB_URL+'/rest/v1/'+table+'?select=*&order=created_at.desc&limit=50',{headers:{apikey:SB_KEY,Authorization:'Bearer '+getToken()}});
-    let txt=await r.text();
-    log('TABLE '+table+' -> '+r.status+' : '+txt.slice(0,200));
-    if(!r.ok) return null;
-    let j=JSON.parse(txt); return Array.isArray(j)?j:[];
-  }catch(e){ log('TABLE '+table+' ERROR '+e.message); return null; }
-}
+function getPhone(o){ return o.target_phone || o.phone || o.act_num || o.user_phone || o.phone_number || ''; }
+function getName(o){ return o.package_name || o.service || o.product || o.package || 'باقة اتصالات'; }
+function getPrice(o){ return o.price ?? o.amount ?? ''; }
 async function load(){
-  let names=['list_my_orders_secure','get_my_orders_secure','get_my_orders','my_orders','list_orders','get_user_orders'];
-  for(let n of names){ let d=await tryRpc(n); if(d && d.length){ orders=d; render(); return; } }
-  let tables=['orders','user_orders','requests','order_requests','subscriptions'];
-  for(let t of tables){ let d=await tryTable(t); if(d && d.length){ orders=d; render(); return; } }
-  document.getElementById('list').innerHTML='<div class="empty">مفيش طلبات - شوف رسالة الخطأ تحت</div>';
+  let r=await fetch(SB_URL+'/rest/v1/rpc/list_my_orders_secure',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+getToken(),'Content-Type':'application/json'},body:'{}'});
+  if(!r.ok){ document.getElementById('list').innerHTML='<div class="empty">فشل التحميل - اعمل ريفريش</div>'; return; }
+  let j=await r.json(); orders=Array.isArray(j)?j:[]; render();
 }
 function render(){
   let listEl=document.getElementById('list');
-  let list=orders.filter(o=>parseInt(o.activation_day||o.activationDay||o.day||1)===day);
+  // لو كل الطلبات مفيهاش يوم تفعيل، اعرض الكل في اليومين عشان متختفيش
+  let hasDay=orders.some(o=> (o.activation_day!=null || o.activationDay!=null || o.activation_date!=null));
+  let list= hasDay ? orders.filter(o=>getDay(o)===day) : orders;
   if(!list.length){ listEl.innerHTML='<div class="empty">مفيش طلبات تفعيل يوم '+day+'<br>اجمالي الطلبات: '+orders.length+'</div>'; return; }
-  listEl.innerHTML=list.map(o=>{ let st=o.status||'pending'; let badge=st==='approved'?'<span class="badge done">تم التفعيل</span>':st==='rejected'?'<span class="badge no">تم الرفض</span>':'<span class="badge wait">قيد الانتظار</span>'; return '<div class="card"><b>'+esc(o.product||o.package_name||o.package||'باقة اتصالات')+'</b> '+badge+'<p>الرقم: '+esc(o.phone||o.act_num||o.user_phone||o.phone_number||'')+'<br>ميعاد التفعيل: يوم '+(o.activation_day||o.activationDay||day)+'<br>السعر: '+esc(o.price||o.amount||'')+' جنيه<br>'+esc(o.created_at?new Date(o.created_at).toLocaleString('ar-EG'):'')+'</p></div>'; }).join('');
+  listEl.innerHTML=list.map(o=>{ let st=(o.status||'pending').toLowerCase(); let badge=st==='approved'?'<span class="badge done">تم التفعيل</span>':st==='rejected'?'<span class="badge no">تم الرفض</span>':'<span class="badge wait">قيد الانتظار</span>'; return '<div class="card"><b>'+esc(getName(o))+'</b> '+badge+'<p>الرقم: '+esc(getPhone(o))+'<br>ميعاد التفعيل: يوم '+getDay(o)+'<br>السعر: '+esc(getPrice(o))+' جنيه<br>'+esc(o.created_at?new Date(o.created_at).toLocaleString('ar-EG'):'')+'</p></div>'; }).join('');
 }
 load();
 </script></body></html>
