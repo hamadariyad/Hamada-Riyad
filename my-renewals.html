@@ -7,16 +7,9 @@ h2{max-width:420px;margin:10px auto;text-align:center}
 .list{max-width:420px;margin:12px auto;display:flex;flex-direction:column;gap:12px}
 .card{background:linear-gradient(160deg,#1d2b41,#111c2d);border:1px solid rgba(216,181,109,.25);border-radius:18px;padding:16px}
 .card b{color:#fff;font-size:15px}.card p{color:#aab4c3;font-size:13px;line-height:1.8;margin-top:6px}
-.empty{text-align:center;color:#8899b0;padding:30px}
+.empty{text-align:center;color:#8899b0;padding:30px;line-height:2}
 .renewBtn{width:100%;margin-top:10px;padding:12px;border:none;border-radius:12px;background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;font-weight:800;cursor:pointer}
-.renewBtn:disabled{background:#1a2a44;color:#8899b0;cursor:not-allowed}
-.sectionTitle{max-width:420px;margin:18px auto 4px;font-size:15px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px}
-.sectionTitle span{font-size:12px;font-weight:700;color:#aab4c3}
-.card.due{border-color:#22C55E;box-shadow:0 0 0 1px rgba(34,197,94,.4)}
-.card.locked{opacity:.75;border-color:rgba(245,158,11,.4)}
 .badgeDue{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;background:rgba(34,197,94,.15);color:#a7f3d0;margin-bottom:8px}
-.badgeLocked{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;background:rgba(245,158,11,.15);color:#fde68a;margin-bottom:8px}
-.hintLocked{font-size:12px;color:#fde68a;margin-top:8px}
 .nav{position:fixed;bottom:34px;left:12px;right:12px;background:#0e1c33;border:1px solid rgba(216,181,109,.65);border-radius:28px;display:flex;justify-content:space-between;align-items:center;padding:6px;max-width:420px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:9999}
 .nav a,.nav button{flex:1;border:none;background:transparent;text-decoration:none;cursor:pointer;text-align:center;padding:9px 2px;border-radius:20px;color:#c0c9d5;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit}
 .nav a svg,.nav button svg{width:22px;height:22px}.nav .logoutBtn{color:#fca5a5}
@@ -41,16 +34,6 @@ function isDue(d){
   if(d===15) return today>=1 && today<=14;
   return true;
 }
-function openFromText(d){
-  if(d===1) return 'هيفتح يوم 18';
-  if(d===15) return 'هيفتح يوم 1';
-  return '';
-}
-function openWindowText(d){
-  if(d===1) return 'يفتح من يوم 18 لـ 30';
-  if(d===15) return 'يفتح من يوم 1 لـ 14';
-  return '';
-}
 async function load(){
   let r=await fetch(SB_URL+'/rest/v1/rpc/list_my_orders_secure',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+getToken(),'Content-Type':'application/json'},body:'{}'});
   if(!r.ok){ document.getElementById('list').innerHTML='<div class="empty">فشل التحميل - اعمل ريفريش</div>'; return; }
@@ -60,21 +43,14 @@ async function load(){
   let byPhone={}; approved.forEach(o=>{ let ph=o.target_phone||o.phone||o.act_num||''; if(!ph) return; if(!byPhone[ph]) byPhone[ph]=[]; byPhone[ph].push(o); });
   let phones=Object.keys(byPhone);
   let items=phones.map(ph=>{ let arr=byPhone[ph]; let last=arr[arr.length-1]; let d=getDay(last); return {ph,arr,last,d,due:isDue(d)}; });
-  items.sort((a,b)=> (b.due - a.due) || (a.d - b.d));
   let dueItems=items.filter(x=>x.due);
-  let lockedItems=items.filter(x=>!x.due);
-  function cardHtml(it){
-    let dueBadge = it.due ? '<div class="badgeDue">🔴 عليها الدور دلوقتي</div>' : '<div class="badgeLocked">🟡 لسه بدري - '+openFromText(it.d)+'</div>';
-    let btn = it.due
-      ? '<button class="renewBtn" onclick="location.href=\'subscribe.html?pkg='+encodeURIComponent(it.last.package_name||'')+'&activation_day='+it.d+'\'">تجديد نفس الباقة</button>'
-      : '<button class="renewBtn" disabled>مقفول - '+openFromText(it.d)+'</button><div class="hintLocked">التجديد '+openWindowText(it.d)+'، دلوقتي مش ميعاده</div>';
-    return '<div class="card '+(it.due?'due':'locked')+'">'+dueBadge+'<b>رقم: '+esc(it.ph)+'</b><p>الباقة: '+esc(it.last.package_name||it.last.service||'')+'<br>ميعاد التفعيل: يوم '+it.d+'<br>التجديد الجاي: '+nextRenewalDate(it.d)+'<br>عدد الباقات على الرقم ده: '+it.arr.length+'</p>'+btn+'</div>';
+  if(!dueItems.length){
+    let today=new Date().getDate();
+    let nextOpen = today>=18 ? 'يوم 1' : today>=1 && today<=14 ? 'يوم 1 هيفتح يوم 18' : 'يوم 15 هيفتح يوم 1';
+    document.getElementById('list').innerHTML='<div class="empty">مفيش تجديد عليه الدور دلوقتي<br>'+nextOpen+'</div>';
+    return;
   }
-  let html='';
-  if(dueItems.length) html += '<div class="sectionTitle">🔴 عليها الدور دلوقتي <span>'+dueItems.length+' رقم</span></div>' + dueItems.map(cardHtml).join('');
-  if(lockedItems.length) html += '<div class="sectionTitle">🟡 لسه بدري <span>'+lockedItems.length+' رقم</span></div>' + lockedItems.map(cardHtml).join('');
-  if(!dueItems.length && lockedItems.length) html = '<div class="empty">مفيش تجديد عليه الدور دلوقتي<br>اللي موجود تحت لسه ميعاده مجاش</div>' + html;
-  document.getElementById('list').innerHTML=html;
+  document.getElementById('list').innerHTML=dueItems.map(it=>{ return '<div class="card"><div class="badgeDue">🔴 عليها الدور دلوقتي - يوم '+it.d+'</div><b>رقم: '+esc(it.ph)+'</b><p>الباقة: '+esc(it.last.package_name||it.last.service||'')+'<br>ميعاد التفعيل: يوم '+it.d+'<br>التجديد الجاي: '+nextRenewalDate(it.d)+'<br>عدد الباقات على الرقم ده: '+it.arr.length+'</p><button class="renewBtn" onclick="location.href=\'subscribe.html?pkg='+encodeURIComponent(it.last.package_name||'')+'&activation_day='+it.d+'\'">تجديد نفس الباقة</button></div>'; }).join('');
 }
 load();
 </script></body></html>
