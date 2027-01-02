@@ -21,7 +21,8 @@ button svg{width:16px;height:16px}
 .waBtn{background:#25D366;color:#fff}
 .delBtn{background:#dc2626;color:#fff}
 .tabs{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
-.tabs button{flex:1;padding:18px;font-size:17px;color:#172235;min-width:100px;margin:0;background:linear-gradient(110deg,#b88d48,#e8cc8b)}
+.tabs button{flex:1;padding:18px;font-size:17px;color:#172235;min-width:100px;margin:0;background:linear-gradient(110deg,#b88d48,#e8cc8b);position:relative}
+.tabs button .pendingBadge{display:none;position:absolute;top:8px;left:8px;min-width:26px;height:26px;padding:0 6px;background:#dc2626;color:#fff;border-radius:20px;border:2px solid #fff;align-items:center;justify-content:center;font-size:13px;font-weight:900;line-height:1}
 .hidden{display:none}
 .shotImg{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px;border:1px solid rgba(216,181,109,.25)}
 input.search{width:100%;padding:12px;border:1px solid rgba(210,220,235,.16);background:#0d1727;border-radius:12px;font-size:14px;outline:none;margin-bottom:10px;color:#fff}
@@ -55,9 +56,9 @@ input.search::placeholder{color:#8899b0}
 <div id="menu">
 <p class="menuTitle">اختار قسم عشان تدخله</p>
 <div class="tabs">
-<button onclick="showTab('charge')">شحن <span id="cCharge">(0)</span></button>
-<button onclick="showTab('activate')">تفعيل <span id="cActive">(0)</span></button>
-<button onclick="showTab('withdraw')">سحب <span id="cWithdraw">(0)</span></button>
+<button onclick="showTab('charge')">شحن <span id="cCharge" class="pendingBadge">0</span></button>
+<button onclick="showTab('activate')">تفعيل <span id="cActive" class="pendingBadge">0</span></button>
+<button onclick="showTab('withdraw')">سحب <span id="cWithdraw" class="pendingBadge">0</span></button>
 <button onclick="showTab('users')">المستخدمين <span id="cUsers">(0)</span></button>
 <button onclick="showTab('balance')">تفاصيل الرصيد <span id="cBalance">(0)</span></button>
 </div>
@@ -65,15 +66,15 @@ input.search::placeholder{color:#8899b0}
 </div>
 <div id="pages" class="hidden">
 <button class="backBtn" onclick="goMenu()">رجوع للقايمة</button>
-<div id="boxCharge" class="hidden"><div class="card"><h3>طلبات الشحن - <span id="countCharge">0</span></h3><div id="listCharge"></div></div></div>
-<div id="boxActivate" class="hidden"><div class="card"><h3>طلبات التفعيل - <span id="countActive">0</span></h3>
+<div id="boxCharge" class="hidden"><div class="card"><h3>طلبات الشحن - جديد: <span id="countCharge">0</span> | الكل: <span id="totalCharge">0</span></h3><div id="listCharge"></div></div></div>
+<div id="boxActivate" class="hidden"><div class="card"><h3>طلبات التفعيل - جديد: <span id="countActive">0</span> | الكل: <span id="totalActive">0</span></h3>
 <div style="display:flex;gap:8px;margin:10px 0">
 <button style="background:#e8cc8b;color:#172235" onclick="filterAct(1)">يوم 1</button>
 <button style="background:#e8cc8b;color:#172235" onclick="filterAct(15)">يوم 15</button>
 <button style="background:rgba(255,255,255,.1);color:#fff" onclick="filterAct(0)">الكل</button>
 </div>
 <div id="listActive"></div></div></div>
-<div id="boxWithdraw" class="hidden"><div class="card"><h3>طلبات السحب - <span id="countWithdraw">0</span></h3><div id="listWithdraw"></div></div></div>
+<div id="boxWithdraw" class="hidden"><div class="card"><h3>طلبات السحب - جديد: <span id="countWithdraw">0</span> | الكل: <span id="totalWithdraw">0</span></h3><div id="listWithdraw"></div></div></div>
 <div id="boxUsers" class="hidden"><div class="card"><h3>كل اللي سجلوا - <span id="countUsers">0</span></h3><input class="search" id="searchUser" placeholder="ابحث بالاسم او رقم الموبايل..." oninput="renderUsers()"><div id="listUsers"></div></div></div>
 <div id="boxBalance" class="hidden"><div class="card"><h3>تفاصيل الرصيد</h3><input class="search" id="searchBalance" placeholder="ابحث بالاسم او رقم الموبايل..." oninput="renderBalance()"><div id="listBalance"></div></div></div>
 <button class="btnRed" onclick="logoutAdmin()">تسجيل خروج</button>
@@ -217,6 +218,7 @@ async function checkAdmin(){
     return;
   }
   loadAll();
+  setInterval(loadAll, 30000);
 }
 async function logoutAdmin(){ sessionStorage.removeItem('adminTab'); let t=getToken(); if(t){ try{ await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}); }catch(e){} } sessionStorage.clear(); location.href='index.html'}
 function goMenu(){
@@ -236,6 +238,12 @@ function showTab(t, skipPush){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 let depositsList=[], ordersList=[], withdrawalsList=[], usersList=[];
+function setPendingBadge(id, pending){
+  let el=document.getElementById(id);
+  if(!el) return;
+  if(pending>0){ el.style.display='flex'; el.innerText = pending>99 ? '99+' : String(pending); }
+  else { el.style.display='none'; }
+}
 async function loadAll(){
   try{ depositsList=await callRpc('list_all_deposits_secure',{}); if(!Array.isArray(depositsList)) depositsList=[]; }catch(e){ depositsList=[]; }
   try{ ordersList=await callRpc('list_all_orders_secure',{}); if(!Array.isArray(ordersList)) ordersList=[]; }catch(e){ ordersList=[]; }
@@ -318,8 +326,10 @@ function renderBalance(){
 }
 function renderCharge(){
   let charge=depositsList||[];
-  document.getElementById('countCharge').innerText=charge.length;
-  document.getElementById('cCharge').innerText='('+charge.length+')';
+  let pending=charge.filter(d=>d.status==='pending').length;
+  document.getElementById('countCharge').innerText=pending;
+  document.getElementById('totalCharge').innerText=charge.length;
+  setPendingBadge('cCharge', pending);
   if(!charge.length){ document.getElementById('listCharge').innerHTML='<p style="text-align:center;color:#8899b0;padding:20px">لسه مفيش طلبات شحن</p>'; return; }
   document.getElementById('listCharge').innerHTML=charge.map(d=>{
     let badge=d.status==='approved'?'<span class="badge done">تم التأكيد</span>':d.status==='rejected'?'<span class="badge no">مرفوض</span>':'<span class="badge wait">معلق - مستنيك</span>';
@@ -334,9 +344,11 @@ let actFilter = 0;
 function filterAct(d){ actFilter = d; renderActive(); }
 function renderActive(){
   let all = ordersList||[];
+  let pendingAll=all.filter(r=>r.status==='pending').length;
   let list = actFilter===0 ? all : all.filter(r => String(r.activation_day||r.activationDay||'')===String(actFilter) || (actFilter===1 && !r.activation_day));
-  document.getElementById('countActive').innerText=list.length;
-  document.getElementById('cActive').innerText='('+all.length+')';
+  document.getElementById('countActive').innerText=pendingAll;
+  document.getElementById('totalActive').innerText=all.length;
+  setPendingBadge('cActive', pendingAll);
   if(!list.length){ document.getElementById('listActive').innerHTML='<p style="text-align:center;color:#8899b0;padding:20px">لسه مفيش طلبات في القسم ده</p>'; return; }
   document.getElementById('listActive').innerHTML=list.map(r=>{
     let badge=r.status==='approved'?'<span class="badge done">تم التأكيد</span>':r.status==='rejected'?'<span class="badge no">مرفوض</span>':'<span class="badge wait">معلق - مستنيك</span>';
@@ -347,8 +359,10 @@ function renderActive(){
 }
 function renderWithdraw(){
   let list=withdrawalsList||[];
-  document.getElementById('countWithdraw').innerText=list.length;
-  document.getElementById('cWithdraw').innerText='('+list.length+')';
+  let pending=list.filter(w=>w.status==='pending').length;
+  document.getElementById('countWithdraw').innerText=pending;
+  document.getElementById('totalWithdraw').innerText=list.length;
+  setPendingBadge('cWithdraw', pending);
   if(!list.length){ document.getElementById('listWithdraw').innerHTML='<p style="text-align:center;color:#8899b0;padding:20px">لسه مفيش طلبات سحب</p>'; return; }
   document.getElementById('listWithdraw').innerHTML=list.map(w=>{
     let badge=w.status==='approved'?'<span class="badge done">تم التأكيد</span>':w.status==='rejected'?'<span class="badge no">مرفوض</span>':'<span class="badge wait">معلق - مستنيك</span>';
