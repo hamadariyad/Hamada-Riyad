@@ -73,6 +73,7 @@ input.search::placeholder{color:#8899b0}
 <button style="background:#e8cc8b;color:#172235" onclick="filterAct(15)">يوم 15</button>
 <button style="background:rgba(255,255,255,.1);color:#fff" onclick="filterAct(0)">الكل</button>
 </div>
+<button id="approveAllBtn" class="btnGreen" onclick="approveAllActive()">✅ قبول الكل - اللي مستنيين</button>
 <div id="listActive"></div></div></div>
 <div id="boxWithdraw" class="hidden"><div class="card"><h3>طلبات السحب - جديد: <span id="countWithdraw">0</span> | الكل: <span id="totalWithdraw">0</span></h3><div id="listWithdraw"></div></div></div>
 <div id="boxUsers" class="hidden"><div class="card"><h3>كل اللي سجلوا - <span id="countUsers">0</span></h3><input class="search" id="searchUser" placeholder="ابحث بالاسم او رقم الموبايل..." oninput="renderUsers()"><div id="listUsers"></div></div></div>
@@ -357,6 +358,10 @@ function renderActive(){
   document.getElementById('countActive').innerText=pendingAll;
   document.getElementById('totalActive').innerText=all.length;
   setPendingBadge('cActive', pendingAll);
+  let pendingInView = list.filter(r=>r.status==='pending').length;
+  let btn=document.getElementById('approveAllBtn');
+  if(btn) btn.style.display = pendingInView>0 ? 'flex' : 'none';
+  if(btn) btn.innerText = '✅ قبول الكل - '+pendingInView+' طلب مستني'+(actFilter? ' - يوم '+actFilter : '');
   if(!list.length){ document.getElementById('listActive').innerHTML='<p style="text-align:center;color:#8899b0;padding:20px">لسه مفيش طلبات في القسم ده</p>'; return; }
   document.getElementById('listActive').innerHTML=list.map(r=>{
     let badge=r.status==='approved'?'<span class="badge done">تم التأكيد</span>':r.status==='rejected'?'<span class="badge no">مرفوض</span>':'<span class="badge wait">معلق - مستنيك</span>';
@@ -411,6 +416,23 @@ async function approveReq(id){
       let sent = o ? await notifyClient(phone,'تم تأكيد تفعيل الباقة\nالباقة: '+((o.product||o.package_name)||'')+'\nالمبلغ: '+(o.price||o.amount)+' جنيه\n\n'+SITE) : false;
       showPop('ok','تم التأكيد','تم تأكيد تفعيل الباقة بنجاح'+(sent?' وتم ارسال رسالة واتساب اوتوماتيك للعميل':' - الرسالة هتوصله في الاشعارات جوه الموقع'),()=>loadAll());
     }catch(e){ showPop('err','خطأ','حصل خطأ في التأكيد'); }
+  });
+}
+async function approveAllActive(){
+  let list = actFilter===0 ? (ordersList||[]) : (ordersList||[]).filter(r => String(r.activation_day||r.activationDay||'')===String(actFilter) || (actFilter===1 && !r.activation_day));
+  let pending = list.filter(r=>r.status==='pending');
+  if(!pending.length){ showPop('err','مفيش طلبات','مفيش طلبات مستنية في القسم ده'); return; }
+  showConfirm('قبول الكل؟','هتقبل '+pending.length+' طلب تفعيل'+(actFilter?' - يوم '+actFilter:'')+' مرة واحدة؟\nوهيبعت واتس اوتوماتيك لكل عميل.', async()=>{
+    let done=0, failed=0;
+    for(let o of pending){
+      try{
+        await callRpc('approve_order',{p_id:o.id});
+        done++;
+        let phone=getClientPhone(o);
+        if(phone) await notifyClient(phone,'تم تأكيد تفعيل الباقة\nالباقة: '+((o.product||o.package_name)||'')+'\nالمبلغ: '+(o.price||o.amount)+' جنيه\n\n'+SITE);
+      }catch(e){ failed++; }
+    }
+    showPop('ok','تم قبول الكل','اتقبل '+done+' طلب'+(failed?' - وفشل '+failed+' طلب':'')+' وتم ارسال واتس اوتوماتيك للعملا',()=>loadAll());
   });
 }
 async function rejectReq(id){
