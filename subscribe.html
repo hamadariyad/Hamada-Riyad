@@ -122,7 +122,7 @@ async function checkAndSubscribe(){
   try{
     let ok = await callRpc('create_order_secure',{p_package_name:pkgName,p_amount:price,p_act_num:actNum,p_customer_name:custName,p_activation_day:selectedDay});
     try{
-      const _adminPhone="201299991920";
+      const _adminPhone="01299991920";
       await fetch(SB_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SB_KEY,apikey:SB_KEY},body:JSON.stringify({to:_adminPhone,mode:"order_admin",pkg:pkgName,name:custName,actNum:actNum,price:price})});
       await fetch(SB_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SB_KEY,apikey:SB_KEY},body:JSON.stringify({to:actNum,mode:"order_customer",pkg:pkgName,name:custName,actNum:actNum,price:price})});
     }catch(e){}
