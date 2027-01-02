@@ -138,10 +138,8 @@ function setStep(n){[1,2,3].forEach(i=>{document.getElementById('s'+i).classList
 function setSendBtn(txt,disabled){let b=document.getElementById('sendBtn');document.getElementById('sendTxt').textContent=txt;b.disabled=disabled;}
 async function isPhoneRegistered(p){
   try{
-    let r=await fetch(SUPA_URL+"/rest/v1/profiles?phone=eq."+encodeURIComponent(p)+"&select=phone",{headers:{apikey:SUPA_KEY,Authorization:"Bearer "+SUPA_KEY}});
-    if(r.ok){ let j=await r.json(); if(Array.isArray(j)&&j.length>0) return true; }
-    let r2=await fetch(SUPA_URL+"/rest/v1/profiles?phone=eq."+encodeURIComponent(to20(p))+"&select=phone",{headers:{apikey:SUPA_KEY,Authorization:"Bearer "+SUPA_KEY}});
-    if(r2.ok){ let j2=await r2.json(); if(Array.isArray(j2)&&j2.length>0) return true; }
+    let r=await fetch(SUPA_URL+"/rest/v1/rpc/check_phone_exists",{method:"POST",headers:{apikey:SUPA_KEY,Authorization:"Bearer "+SUPA_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_phone:p})});
+    if(r.ok){ let j=await r.json(); if(j===true) return true; }
   }catch(e){}
   return false;
 }
