@@ -136,10 +136,25 @@ function closeResult(){document.getElementById("resultModal").classList.remove("
 document.getElementById("resultModal").addEventListener("click",e=>{if(e.target===e.currentTarget)closeResult();});
 function setStep(n){[1,2,3].forEach(i=>{document.getElementById('s'+i).classList.remove('active');document.getElementById('step'+i).classList.add('hidden')});document.getElementById('s'+n).classList.add('active');document.getElementById('step'+n).classList.remove('hidden');if(n>1)document.getElementById('s1').classList.add('done');if(n>2)document.getElementById('s2').classList.add('done')}
 function setSendBtn(txt,disabled){let b=document.getElementById('sendBtn');document.getElementById('sendTxt').textContent=txt;b.disabled=disabled;}
+async function isPhoneRegistered(p){
+  try{
+    let r=await fetch(SUPA_URL+"/rest/v1/profiles?phone=eq."+encodeURIComponent(p)+"&select=phone",{headers:{apikey:SUPA_KEY,Authorization:"Bearer "+SUPA_KEY}});
+    if(r.ok){ let j=await r.json(); if(Array.isArray(j)&&j.length>0) return true; }
+    let r2=await fetch(SUPA_URL+"/rest/v1/profiles?phone=eq."+encodeURIComponent(to20(p))+"&select=phone",{headers:{apikey:SUPA_KEY,Authorization:"Bearer "+SUPA_KEY}});
+    if(r2.ok){ let j2=await r2.json(); if(Array.isArray(j2)&&j2.length>0) return true; }
+  }catch(e){}
+  return false;
+}
 async function sendCode(){
   let p=document.getElementById('phone').value.trim();
   if(p.length!==11||!p.startsWith('01')){showResult('error','خطأ','اكتب رقم واتساب صح 11 رقم ويبدأ بـ 01');return}
   document.getElementById('phoneError').style.display='none';
+  setSendBtn('جاري التحقق...',true);
+  if(await isPhoneRegistered(p)){
+    document.getElementById('phoneError').style.display='flex';
+    showResult('error','مسجل قبل كده','الرقم ده مستخدم بالفعل، يرجى تسجيل الدخول');
+    setSendBtn('إرسال كود التحقق',false); return;
+  }
   setSendBtn('جاري الإرسال...',true);
   try{
     let r=await fetch(SUPA_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SUPA_KEY,apikey:SUPA_KEY},body:JSON.stringify({to:p,mode:"otp"})});
@@ -154,6 +169,7 @@ async function sendCode(){
 async function resendCode(){
   let p=document.getElementById('phone').value.trim();
   if(!p) return;
+  if(await isPhoneRegistered(p)){ showResult('error','مسجل قبل كده','الرقم ده مستخدم بالفعل، يرجى تسجيل الدخول'); return; }
   try{ await fetch(SUPA_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SUPA_KEY,apikey:SUPA_KEY},body:JSON.stringify({to:p,mode:"otp"})}); showResult('success','تم','تم إعادة إرسال الكود'); startTimer(); }catch(e){ showResult('error','مشكلة','مش قادر ابعت الكود دلوقتي'); }
 }
 function backTo1(){setStep(1)}
@@ -188,6 +204,7 @@ if(!f||!l||!g||p.length<6){showResult('error','خطأ','اكمل كل البيا
 if(!otpVerified||!verifiedCode){showResult('error','خطأ','اتحقق من الكود الاول');setStep(2);return}
 let fullName = f + ' ' + l;
 let phone = document.getElementById('phone').value.trim();
+if(await isPhoneRegistered(phone)){ showResult('error','مسجل قبل كده','الرقم ده مستخدم بالفعل، يرجى تسجيل الدخول'); setStep(1); return; }
 try{
   let email = phone + '@hamada-riyad.xyz';
   let ar = await fetch(SUPA_URL + '/auth/v1/signup',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:p})});
