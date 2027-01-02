@@ -45,8 +45,11 @@ input.search::placeholder{color:#8899b0}
 .confirmRow .noBtn{background:rgba(255,255,255,.08);color:#fff}
 .confirmRow.danger .yesBtn{background:#dc2626}
 .balBig{font-size:26px;color:#f0d69a;font-weight:900}
-.balGreen{font-size:20px;color:#22C55E;font-weight:900}
-.balRed{font-size:20px;color:#fca5a5;font-weight:900}
+.balGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.balMini{background:rgba(255,255,255,.05);border-radius:12px;padding:10px;text-align:center}
+.balMini svg{width:20px;height:20px}
+.balMini small{display:block;font-size:11px;color:#aab4c3;margin-top:4px}
+.balMini b{font-size:14px;color:#fff;justify-content:center}
 </style></head><body><div class="box">
 <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> لوحة الادمن</h2>
 <div id="menu">
@@ -72,7 +75,7 @@ input.search::placeholder{color:#8899b0}
 <div id="listActive"></div></div></div>
 <div id="boxWithdraw" class="hidden"><div class="card"><h3>طلبات السحب - <span id="countWithdraw">0</span></h3><div id="listWithdraw"></div></div></div>
 <div id="boxUsers" class="hidden"><div class="card"><h3>كل اللي سجلوا - <span id="countUsers">0</span></h3><input class="search" id="searchUser" placeholder="ابحث بالاسم او رقم الموبايل..." oninput="renderUsers()"><div id="listUsers"></div></div></div>
-<div id="boxBalance" class="hidden"><div class="card"><h3>تفاصيل الرصيد</h3><div id="listBalance"></div></div></div>
+<div id="boxBalance" class="hidden"><div class="card"><h3>تفاصيل الرصيد</h3><input class="search" id="searchBalance" placeholder="ابحث بالاسم او رقم الموبايل..." oninput="renderBalance()"><div id="listBalance"></div></div></div>
 <button class="btnRed" onclick="logoutAdmin()">تسجيل خروج</button>
 </div>
 </div>
@@ -134,6 +137,7 @@ function formatPhoneEG(to){
   if(p.length===10 && p.startsWith('1')) p = '20' + p;
   return p;
 }
+function normPhone(p){ return String(p||'').replace(/[^0-9]/g,'').slice(-11); }
 function getClientPhone(obj){
   if(!obj) return '';
   let uid = obj.user_id || obj.userId || obj.owner_id || obj.account_id || obj.profile_id;
@@ -270,29 +274,47 @@ function askDeleteUser(id, name, phone){
     }
   }, true);
 }
+function userItems(list, u){
+  return (list||[]).filter(x=>{
+    if(x.user_id && String(x.user_id)===String(u.id)) return true;
+    if(x.userId && String(x.userId)===String(u.id)) return true;
+    if(x.owner_id && String(x.owner_id)===String(u.id)) return true;
+    if(x.profile_id && String(x.profile_id)===String(u.id)) return true;
+    let phones=[x.sender_phone, x.to_phone, x.phone, x.user_phone, x.target_phone, x.account_phone];
+    return phones.some(p=>p && u.phone && normPhone(p)===normPhone(u.phone));
+  });
+}
 function renderBalance(){
-  let totalUsersBal = (usersList||[]).reduce((s,u)=>s + (parseFloat(u.balance)||0), 0);
-  let depApp = (depositsList||[]).filter(d=>d.status==='approved');
-  let depPend = (depositsList||[]).filter(d=>d.status==='pending');
-  let depRej = (depositsList||[]).filter(d=>d.status==='rejected');
-  let withApp = (withdrawalsList||[]).filter(w=>w.status==='approved');
-  let withPend = (withdrawalsList||[]).filter(w=>w.status==='pending');
-  let ordApp = (ordersList||[]).filter(o=>o.status==='approved');
-  let totalDeposit = depApp.reduce((s,d)=>s + (parseFloat(d.amount)||0), 0);
-  let totalWithdraw = withApp.reduce((s,w)=>s + (parseFloat(w.amount)||0), 0);
-  let totalOrders = ordApp.reduce((s,o)=>s + (parseFloat(o.price||o.amount)||0), 0);
-  let pendingDeposit = depPend.reduce((s,d)=>s + (parseFloat(d.amount)||0), 0);
-  let pendingWithdraw = withPend.reduce((s,w)=>s + (parseFloat(w.amount)||0), 0);
+  let users = usersList||[];
+  let q=(document.getElementById('searchBalance')?.value||'').trim();
+  let filtered = users.filter(u=>{ if(!q) return true; return (u.name||'').includes(q) || (u.phone||'').includes(q); });
+  let totalUsersBal = users.reduce((s,u)=>s + (parseFloat(u.balance)||0), 0);
   document.getElementById('cBalance').innerText='('+totalUsersBal.toFixed(0)+')';
-  document.getElementById('listBalance').innerHTML =
-    '<div class="req"><b>💰 إجمالي أرصدة المستخدمين حالياً</b><p><span class="balBig">'+totalUsersBal.toFixed(2)+' جنيه</span><br>عدد المستخدمين: '+(usersList||[]).length+'</p></div>' +
-    '<div class="req"><b>✅ شحن اتقبل</b><p><span class="balGreen">'+totalDeposit.toFixed(2)+' جنيه</span><br>'+depApp.length+' طلب</p></div>' +
-    '<div class="req"><b>⏳ شحن معلق</b><p>'+pendingDeposit.toFixed(2)+' جنيه<br>'+depPend.length+' طلب</p></div>' +
-    '<div class="req"><b>❌ شحن مرفوض</b><p>'+depRej.length+' طلب</p></div>' +
-    '<div class="req"><b>💸 سحب اتقبل</b><p><span class="balRed">'+totalWithdraw.toFixed(2)+' جنيه</span><br>'+withApp.length+' طلب</p></div>' +
-    '<div class="req"><b>⏳ سحب معلق</b><p>'+pendingWithdraw.toFixed(2)+' جنيه<br>'+withPend.length+' طلب</p></div>' +
-    '<div class="req"><b>📦 تفعيل باقات اتقبل</b><p>'+totalOrders.toFixed(2)+' جنيه<br>'+ordApp.length+' طلب</p></div>' +
-    '<div class="req"><b>📊 صافي الفلوس (شحن - سحب)</b><p><span class="balGreen">'+(totalDeposit-totalWithdraw).toFixed(2)+' جنيه</span></p></div>';
+  let head = '<div class="req"><b><svg viewBox="0 0 24 24" fill="none" stroke="#f0d69a" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg> إجمالي أرصدة المستخدمين</b><p><span class="balBig">'+totalUsersBal.toFixed(2)+' جنيه</span><br>عدد المستخدمين: '+users.length+'</p></div>';
+  if(!filtered.length){
+    document.getElementById('listBalance').innerHTML = head + '<p style="text-align:center;color:#8899b0;padding:20px">مفيش نتيجة للبحث</p>';
+    return;
+  }
+  let cards = filtered.map(u=>{
+    let dep = userItems(depositsList, u).filter(d=>d.status==='approved').reduce((s,d)=>s+(parseFloat(d.amount)||0),0);
+    let withD = userItems(withdrawalsList, u).filter(w=>w.status==='approved').reduce((s,w)=>s+(parseFloat(w.amount)||0),0);
+    let ord = userItems(ordersList, u).filter(o=>o.status==='approved').reduce((s,o)=>s+(parseFloat(o.price||o.amount)||0),0);
+    let depPend = userItems(depositsList, u).filter(d=>d.status==='pending').length;
+    let withPend = userItems(withdrawalsList, u).filter(w=>w.status==='pending').length;
+    return '<div class="req">'
+      + '<b><svg viewBox="0 0 24 24" fill="none" stroke="#f0d69a" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg> '+esc(u.name||'بدون اسم')+'</b>'
+      + '<p>'+esc(u.phone||'')+'<br>'+esc(u.gov||' - ')+'</p>'
+      + '<p style="margin-top:8px">الرصيد الحالي: <span class="balBig" style="font-size:20px">'+(parseFloat(u.balance)||0).toFixed(2)+' جنيه</span></p>'
+      + '<div class="balGrid">'
+      + '<div class="balMini"><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><small>شحن اتقبل</small><b>'+dep.toFixed(2)+' ج</b></div>'
+      + '<div class="balMini"><svg viewBox="0 0 24 24" fill="none" stroke="#fca5a5" stroke-width="2"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg><small>سحب اتقبل</small><b>'+withD.toFixed(2)+' ج</b></div>'
+      + '<div class="balMini"><svg viewBox="0 0 24 24" fill="none" stroke="#f0d69a" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><small>تفعيل اتقبل</small><b>'+ord.toFixed(2)+' ج</b></div>'
+      + '<div class="balMini"><svg viewBox="0 0 24 24" fill="none" stroke="#aab4c3" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><small>معلق</small><b>شحن '+depPend+' | سحب '+withPend+'</b></div>'
+      + '</div>'
+      + '<button class="waBtn" onclick="chatUser(\''+esc(u.phone)+'\')">كلم العميل واتساب</button>'
+      + '</div>';
+  }).join('');
+  document.getElementById('listBalance').innerHTML = head + cards;
 }
 function renderCharge(){
   let charge=depositsList||[];
