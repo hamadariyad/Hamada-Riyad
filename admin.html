@@ -138,6 +138,13 @@ function formatPhoneEG(to){
   if(p.length===10 && p.startsWith('1')) p = '20' + p;
   return p;
 }
+function to01Phone(p){
+  let s=String(p||'').replace(/[^0-9]/g,'');
+  if(s.startsWith('20') && s.length===12) return '0'+s.slice(2);
+  if(s.length===10 && s.startsWith('1')) return '0'+s;
+  if(s.length===11 && s.startsWith('01')) return s;
+  return s;
+}
 function normPhone(p){ return String(p||'').replace(/[^0-9]/g,'').slice(-11); }
 function getClientPhone(obj){
   if(!obj) return '';
@@ -169,7 +176,7 @@ async function sendWhatsApp(to, body){
 }
 async function sendWhatsAppAuto(to, body){
   let formatted = formatPhoneEG(to);
-  if(!formatted || formatted.length < 12){ console.log('UltraMsg: رقم حساب غلط', to); return false; }
+  if(!formatted || formatted.length < 12){ return false; }
   try{
     let r = await fetch(`https://api.ultramsg.com/${ULTRAMSG_INSTANCE}/messages/chat`, {
       method: "POST",
@@ -177,23 +184,24 @@ async function sendWhatsAppAuto(to, body){
       body: JSON.stringify({ token: ULTRAMSG_TOKEN, to: formatted, body: body })
     });
     let j = await r.json().catch(()=>null);
-    console.log("UltraMsg:", j);
     if(j && (j.sent===true || j.sent==='true' || j.status==='sent')) return true;
-    if(j && j.error) console.log('UltraMsg error:', j.error);
     return false;
-  }catch(e){ console.log("UltraMsg error", e); return false; }
+  }catch(e){ return false; }
+}
+async function sendViaFunction(phone01, body){
+  try{
+    let r = await fetch(SB_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SB_KEY,apikey:SB_KEY},body:JSON.stringify({to:phone01,mode:"order_customer",pkg:body,name:"",actNum:phone01,price:0})});
+    return r.ok;
+  }catch(e){ return false; }
 }
 async function notifyClient(phone, body){
-  if(!phone){
-    showPop('err','رقم الحساب مش موجود','الطلب اتنفذ بس رقم حساب العميل مش موجود في قايمة المستخدمين، فمعرفناش نبعتله واتساب');
-    return false;
-  }
-  let ok = await sendWhatsAppAuto(phone, body);
+  if(!phone) return false;
+  let phone01 = to01Phone(phone);
+  if(!phone01 || phone01.length!==11) return false;
+  let ok = await sendViaFunction(phone01, body);
   if(ok) return true;
-  showPop('err','الرسالة متبعتتش أوتوماتيك','الطلب اتنفذ بس UltraMsg فشل (غالبا الـ Instance فاصل). هيتفتح واتساب دلوقتي على رقم حساب العميل عشان تبعتها بنفسك',()=>{
-    sendWhatsApp(phone, body);
-  });
-  return false;
+  ok = await sendWhatsAppAuto(phone, body);
+  return ok;
 }
 async function callRpc(name, body){
   body = body || {};
@@ -378,7 +386,7 @@ async function approveDeposit(id){
       let d=depositsList.find(x=>x.id==id);
       let phone = getClientPhone(d);
       let sent = d ? await notifyClient(phone,'تم تأكيد طلب الإيداع وتم اضافه الرصيد في حسابك بنجاح '+d.amount+' جنية\nشكرا لصبرك.\n\n'+SITE) : false;
-      showPop('ok','تم التأكيد','تم التأكيد والرصيد اتضاف بنجاح'+(sent?' وتم ارسال رسالة واتساب لرقم حساب العميل':' - واتساب متبعتش، هيتفتح دلوقتي عشان تبعتها'),()=>loadAll());
+      showPop('ok','تم التأكيد','تم التأكيد والرصيد اتضاف بنجاح'+(sent?' وتم ارسال رسالة واتساب اوتوماتيك للعميل':' - الرسالة هتوصله في الاشعارات جوه الموقع'),()=>loadAll());
     }catch(e){ showPop('err','خطأ','حصل خطأ في التأكيد: '+e.message); }
   });
 }
@@ -389,7 +397,7 @@ async function rejectDeposit(id){
       let d=depositsList.find(x=>x.id==id);
       let phone = getClientPhone(d);
       let sent = d ? await notifyClient(phone,'للأسف تم رفض طلب الشحن\nالمبلغ: '+d.amount+' جنيه\nيرجي التواصل مع الادمن\n\n'+SITE) : false;
-      showPop('err','تم الرفض','تم رفض طلب الشحن'+(sent?' وتم ارسال رسالة واتساب لرقم حساب العميل':''),()=>loadAll());
+      showPop('err','تم الرفض','تم رفض طلب الشحن'+(sent?' وتم ارسال رسالة واتساب اوتوماتيك للعميل':''),()=>loadAll());
     }catch(e){ showPop('err','خطأ','حصل خطأ في الرفض'); }
   },true);
 }
@@ -401,7 +409,7 @@ async function approveReq(id){
       let o=ordersList.find(x=>x.id==id);
       let phone = getClientPhone(o);
       let sent = o ? await notifyClient(phone,'تم تأكيد تفعيل الباقة\nالباقة: '+((o.product||o.package_name)||'')+'\nالمبلغ: '+(o.price||o.amount)+' جنيه\n\n'+SITE) : false;
-      showPop('ok','تم التأكيد','تم تأكيد تفعيل الباقة بنجاح'+(sent?' وتم ارسال رسالة واتساب لرقم حساب العميل':' - واتساب متبعتش، هيتفتح دلوقتي عشان تبعتها'),()=>loadAll());
+      showPop('ok','تم التأكيد','تم تأكيد تفعيل الباقة بنجاح'+(sent?' وتم ارسال رسالة واتساب اوتوماتيك للعميل':' - الرسالة هتوصله في الاشعارات جوه الموقع'),()=>loadAll());
     }catch(e){ showPop('err','خطأ','حصل خطأ في التأكيد'); }
   });
 }
@@ -412,7 +420,7 @@ async function rejectReq(id){
       let o=ordersList.find(x=>x.id==id);
       let phone = getClientPhone(o);
       let sent = o ? await notifyClient(phone,'للأسف تم رفض طلب تفعيل الباقة\nالباقة: '+((o.product||o.package_name)||'')+'\nالمبلغ: '+(o.price||o.amount)+' جنيه\n\n'+SITE) : false;
-      showPop('err','تم الرفض','تم رفض طلب التفعيل'+(sent?' وتم ارسال رسالة واتساب لرقم حساب العميل':''),()=>loadAll());
+      showPop('err','تم الرفض','تم رفض طلب التفعيل'+(sent?' وتم ارسال رسالة واتساب اوتوماتيك للعميل':''),()=>loadAll());
     }catch(e){ showPop('err','خطأ','حصل خطأ في الرفض'); }
   },true);
 }
@@ -426,7 +434,7 @@ async function approveWithdraw(id){
       let w=withdrawalsList.find(x=>x.id==id);
       let phone = getClientPhone(w);
       let sent = w ? await notifyClient(phone,'تم تأكيد طلب السحب وتم ارسال '+w.amount+' جنية الي الرقم '+w.to_phone+'\nشكرا لصبرك.\n\n'+SITE) : false;
-      showPop('ok','تم التأكيد','تم التأكيد بنجاح'+(sent?' وتم ارسال رسالة واتساب لرقم حساب العميل':' - واتساب متبعتش، هيتفتح دلوقتي عشان تبعتها'),()=>loadAll());
+      showPop('ok','تم التأكيد','تم التأكيد بنجاح'+(sent?' وتم ارسال رسالة واتساب اوتوماتيك للعميل':' - الرسالة هتوصله في الاشعارات جوه الموقع'),()=>loadAll());
     }catch(e){ showPop('err','خطأ','حصل خطأ في التأكيد: '+e.message); }
   });
 }
@@ -437,7 +445,7 @@ async function rejectWithdraw(id){
       let w=withdrawalsList.find(x=>x.id==id);
       let phone = getClientPhone(w);
       let sent = w ? await notifyClient(phone,'للأسف تم رفض طلب السحب\nالمبلغ: '+w.amount+' جنيه\nتم ارجاع الرصيد لحسابك\n\n'+SITE) : false;
-      showPop('err','تم الرفض','تم رفض طلب السحب ورجع الرصيد'+(sent?' وتم ارسال رسالة واتساب لرقم حساب العميل':''),()=>loadAll());
+      showPop('err','تم الرفض','تم رفض طلب السحب ورجع الرصيد'+(sent?' وتم ارسال رسالة واتساب اوتوماتيك للعميل':''),()=>loadAll());
     }catch(e){ showPop('err','خطأ','حصل خطأ في الرفض'); }
   },true);
 }
