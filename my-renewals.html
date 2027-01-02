@@ -1,15 +1,25 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>طلبات التجديد</title><style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
-body{min-height:100vh;padding:12px 14px 150px;background:#0a1428;color:#f7f3e9}
+body{min-height:100vh;padding:12px 14px 170px;background:#0a1428;color:#f7f3e9}
 .top{max-width:420px;margin:0 auto;padding:10px 2px}.back{color:#aab4c3;font-size:13px;cursor:pointer}
 h2{max-width:420px;margin:10px auto;text-align:center}
 .list{max-width:420px;margin:12px auto;display:flex;flex-direction:column;gap:12px}
-.card{background:linear-gradient(160deg,#1d2b41,#111c2d);border:1px solid rgba(216,181,109,.25);border-radius:18px;padding:16px}
+.card{background:linear-gradient(160deg,#1d2b41,#111c2d);border:1px solid rgba(216,181,109,.25);border-radius:18px;padding:16px;position:relative}
+.card.selected{border-color:#e8cc8b;box-shadow:0 0 0 1.5px rgba(232,204,139,.6)}
 .card b{color:#fff;font-size:15px}.card p{color:#aab4c3;font-size:13px;line-height:1.8;margin-top:6px}
 .empty{text-align:center;color:#8899b0;padding:30px;line-height:2}
 .renewBtn{width:100%;margin-top:10px;padding:12px;border:none;border-radius:12px;background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;font-weight:800;cursor:pointer}
 .badgeDue{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;background:rgba(34,197,94,.15);color:#a7f3d0;margin-bottom:8px}
+.checkRow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.checkRow input{width:22px;height:22px;accent-color:#e8cc8b;cursor:pointer;flex-shrink:0}
+.checkRow label{font-size:14px;font-weight:800;color:#fff;cursor:pointer}
+.selectBar{max-width:420px;margin:0 auto 12px;display:flex;gap:8px}
+.selectBar button{flex:1;padding:10px;border:1px solid rgba(216,181,109,.4);background:#0d1727;color:#f0d69a;border-radius:11px;font-weight:800;cursor:pointer;font-size:13px}
+.bottomBar{position:fixed;bottom:110px;left:12px;right:12px;max-width:420px;margin:0 auto;background:#0e1c33;border:1px solid rgba(216,181,109,.65);border-radius:18px;padding:10px;display:none;gap:8px;align-items:center;z-index:9990}
+.bottomBar.show{display:flex}
+.bottomBar span{flex:1;font-size:13px;font-weight:800;color:#fff}
+.bottomBar button{flex:1.2;padding:12px;border:none;border-radius:12px;background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;font-weight:800;cursor:pointer}
 .nav{position:fixed;bottom:34px;left:12px;right:12px;background:#0e1c33;border:1px solid rgba(216,181,109,.65);border-radius:28px;display:flex;justify-content:space-between;align-items:center;padding:6px;max-width:420px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:9999}
 .nav a,.nav button{flex:1;border:none;background:transparent;text-decoration:none;cursor:pointer;text-align:center;padding:9px 2px;border-radius:20px;color:#c0c9d5;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit}
 .nav a svg,.nav button svg{width:22px;height:22px}.nav .logoutBtn{color:#fca5a5}
@@ -18,7 +28,9 @@ h2{max-width:420px;margin:10px auto;text-align:center}
 <script>if(sessionStorage.getItem('isLogged')!=='1'){location.href='index.html'}</script>
 <div class="top"><div class="back" onclick="location.href='home.html'">‹ رجوع للرئيسية</div></div>
 <h2>طلبات التجديد</h2>
+<div id="selectBar" class="selectBar" style="display:none"><button onclick="selectAll(true)">تحديد الكل ✅</button><button onclick="selectAll(false)">الغاء الكل</button></div>
 <div class="list" id="list"><div class="empty">جاري التحميل...</div></div>
+<div class="bottomBar" id="bottomBar"><span id="selCount">مختار 0 رقم</span><button onclick="renewSelected()">تجديد المختار</button></div>
 <div class="nav"><a href="home.html"><span>الرئيسية</span></a><a href="notifications.html"><span>الإشعارات</span></a><a href="account.html"><span>صفحتي</span></a><button class="logoutBtn" onclick="sessionStorage.clear();location.href='index.html'"><span>خروج</span></button></div>
 <div class="brandFooter"><b>Hamada Riyad</b> ©2027</div>
 <script>
@@ -28,11 +40,40 @@ function getToken(){return sessionStorage.getItem('sb_token')||''}
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function getDay(o){ let v=o.activation_day ?? o.activationDay ?? o.activation_date ?? o.day ?? null; if(v==null) return 1; if(typeof v==='number') return v; let m=String(v).match(/(\d{4})-(\d{2})-(\d{2})/); if(m) return parseInt(m[3]); let n=parseInt(v); return isNaN(n)?1:n; }
 function nextRenewalDate(d){ let now=new Date(); let dt=new Date(now.getFullYear(),now.getMonth(),d); if(dt < now) dt=new Date(now.getFullYear(),now.getMonth()+1,d); return dt.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}); }
-function isDue(d){
-  let today=new Date().getDate();
-  if(d===1) return today>=18 && today<=30;
-  if(d===15) return today>=1 && today<=14;
-  return true;
+function isDue(d){ let today=new Date().getDate(); if(d===1) return today>=18 && today<=30; if(d===15) return today>=1 && today<=14; return true; }
+let dueItems=[];
+let selected=new Set();
+function updateBar(){
+  let bar=document.getElementById('bottomBar');
+  document.getElementById('selCount').innerText='مختار '+selected.size+' رقم';
+  if(selected.size>0) bar.classList.add('show'); else bar.classList.remove('show');
+  document.querySelectorAll('.card').forEach(c=>{
+    let ph=c.dataset.ph;
+    c.classList.toggle('selected', selected.has(ph));
+    let cb=c.querySelector('input[type=checkbox]');
+    if(cb) cb.checked=selected.has(ph);
+  });
+}
+function toggleSelect(ph){
+  if(selected.has(ph)) selected.delete(ph); else selected.add(ph);
+  updateBar();
+}
+function selectAll(v){
+  if(v) dueItems.forEach(it=>selected.add(it.ph));
+  else selected.clear();
+  updateBar();
+}
+function renewSelected(){
+  if(!selected.size) return;
+  let items=dueItems.filter(it=>selected.has(it.ph));
+  sessionStorage.setItem('renew_selected', JSON.stringify(items.map(it=>({phone:it.ph, pkg:it.last.package_name||it.last.service||'', day:it.d, price:it.last.price||it.last.amount||0}))));
+  if(items.length===1){
+    let it=items[0];
+    location.href='subscribe.html?pkg='+encodeURIComponent(it.last.package_name||'')+'&activation_day='+it.d+'&phone='+encodeURIComponent(it.ph);
+  } else {
+    let first=items[0];
+    location.href='subscribe.html?pkg='+encodeURIComponent(first.last.package_name||'')+'&activation_day='+first.d+'&phone='+encodeURIComponent(first.ph)+'&multi=1&count='+items.length;
+  }
 }
 async function load(){
   let r=await fetch(SB_URL+'/rest/v1/rpc/list_my_orders_secure',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+getToken(),'Content-Type':'application/json'},body:'{}'});
@@ -43,14 +84,15 @@ async function load(){
   let byPhone={}; approved.forEach(o=>{ let ph=o.target_phone||o.phone||o.act_num||''; if(!ph) return; if(!byPhone[ph]) byPhone[ph]=[]; byPhone[ph].push(o); });
   let phones=Object.keys(byPhone);
   let items=phones.map(ph=>{ let arr=byPhone[ph]; let last=arr[arr.length-1]; let d=getDay(last); return {ph,arr,last,d,due:isDue(d)}; });
-  let dueItems=items.filter(x=>x.due);
+  dueItems=items.filter(x=>x.due);
   if(!dueItems.length){
     let today=new Date().getDate();
     let nextOpen = today>=18 ? 'يوم 1' : today>=1 && today<=14 ? 'يوم 1 هيفتح يوم 18' : 'يوم 15 هيفتح يوم 1';
     document.getElementById('list').innerHTML='<div class="empty">مفيش تجديد عليه الدور دلوقتي<br>'+nextOpen+'</div>';
     return;
   }
-  document.getElementById('list').innerHTML=dueItems.map(it=>{ return '<div class="card"><div class="badgeDue">🔴 عليها الدور دلوقتي - يوم '+it.d+'</div><b>رقم: '+esc(it.ph)+'</b><p>الباقة: '+esc(it.last.package_name||it.last.service||'')+'<br>ميعاد التفعيل: يوم '+it.d+'<br>التجديد الجاي: '+nextRenewalDate(it.d)+'<br>عدد الباقات على الرقم ده: '+it.arr.length+'</p><button class="renewBtn" onclick="location.href=\'subscribe.html?pkg='+encodeURIComponent(it.last.package_name||'')+'&activation_day='+it.d+'\'">تجديد نفس الباقة</button></div>'; }).join('');
+  document.getElementById('selectBar').style.display='flex';
+  document.getElementById('list').innerHTML=dueItems.map((it,idx)=>{ return '<div class="card" data-ph="'+esc(it.ph)+'"><div class="checkRow"><input type="checkbox" id="cb'+idx+'" onchange="toggleSelect(\''+esc(it.ph)+'\')"><label for="cb'+idx+'">اختيار الرقم ده</label><div class="badgeDue" style="margin:0">🔴 يوم '+it.d+'</div></div><b>رقم: '+esc(it.ph)+'</b><p>الباقة: '+esc(it.last.package_name||it.last.service||'')+'<br>ميعاد التفعيل: يوم '+it.d+'<br>التجديد الجاي: '+nextRenewalDate(it.d)+'<br>عدد الباقات على الرقم ده: '+it.arr.length+'</p><button class="renewBtn" onclick="location.href=\'subscribe.html?pkg='+encodeURIComponent(it.last.package_name||'')+'&activation_day='+it.d+'&phone='+encodeURIComponent(it.ph)+'\'">تجديد نفس الباقة</button></div>'; }).join('');
 }
 load();
 </script></body></html>
