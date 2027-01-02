@@ -87,25 +87,6 @@ input.search::placeholder{color:#8899b0}
 </div></div>
 <script>
 if(location.protocol!=='https:' && location.hostname!=='localhost' && location.hostname!=='127.0.0.1'){location.replace('https://'+location.host+location.pathname+location.search);}
-let LOOP_BROKEN = false;
-(function(){
-  try{
-    let now = Date.now();
-    let last = parseInt(sessionStorage.getItem('lastAdminRedirect')||'0');
-    let cnt = parseInt(sessionStorage.getItem('adminRedirectCount')||'0');
-    if(now - last < 8000){ cnt++; } else { cnt = 0; }
-    sessionStorage.setItem('lastAdminRedirect', String(now));
-    sessionStorage.setItem('adminRedirectCount', String(cnt));
-    if(cnt >= 3){
-      LOOP_BROKEN = true;
-      sessionStorage.removeItem('isLogged');
-      sessionStorage.removeItem('sb_token');
-      sessionStorage.removeItem('sb_refresh_token');
-      sessionStorage.removeItem('adminRedirectCount');
-      sessionStorage.setItem('loopBroken','1');
-    }
-  }catch(e){}
-})();
 let popAfter=null, confirmCb=null;
 function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function showPop(type,title,msg,after){
@@ -211,14 +192,9 @@ async function callRpc(name, body){
   return r.json().catch(()=>null);
 }
 function goToLogin(){
-  if(LOOP_BROKEN){
-    document.body.innerHTML = '<div style="max-width:420px;margin:80px auto;text-align:center;font-family:Segoe UI"><h2 style="color:#fff">اتكسرت حلقة الرفرش</h2><p style="color:#aab4c3;margin:12px 0;line-height:1.8">الجلسة كانت بايظة ومسحناها، دوس دخول وسجل من الأول</p><a href="index.html" style="display:inline-block;background:#e8cc8b;color:#172235;padding:13px 30px;border-radius:12px;font-weight:800;text-decoration:none">روح لصفحة الدخول</a></div>';
-    return;
-  }
   location.replace('index.html');
 }
 async function checkAdmin(){
-  if(LOOP_BROKEN){ goToLogin(); return; }
   if(sessionStorage.getItem('isLogged')!=='1' || !getToken()){ goToLogin(); return; }
   try{
     let arr=await callRpc('get_my_profile_secure',{});
@@ -229,23 +205,23 @@ async function checkAdmin(){
       p=Array.isArray(arr)?arr[0]:arr;
     }
     if(!p || p.is_admin!==true){ goToLogin(); return; }
-    sessionStorage.removeItem('adminRedirectCount');
-    sessionStorage.removeItem('autoRedirectCount');
   }catch(e){
     showPop('err','مشكلة في الاتصال','مش قادر اوصل للسيرفر، اتأكد من النت ودوس تم عشان نحاول تاني',()=>{ checkAdmin(); });
     return;
   }
   loadAll();
 }
-async function logoutAdmin(){ let t=getToken(); if(t){ try{ await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}); }catch(e){} } sessionStorage.clear(); location.href='index.html'}
+async function logoutAdmin(){ sessionStorage.removeItem('adminTab'); let t=getToken(); if(t){ try{ await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}); }catch(e){} } sessionStorage.clear(); location.href='index.html'}
 function goMenu(){
+  sessionStorage.removeItem('adminTab');
   document.getElementById('menu').classList.remove('hidden');
   document.getElementById('pages').classList.add('hidden');
   ['boxCharge','boxActivate','boxWithdraw','boxUsers'].forEach(id=>document.getElementById(id).classList.add('hidden'));
 }
 window.addEventListener('popstate',()=>{goMenu()});
-function showTab(t){
-history.pushState({tab:t},'','');
+function showTab(t, skipPush){
+  sessionStorage.setItem('adminTab', t);
+  if(!skipPush) history.pushState({tab:t},'','');
   document.getElementById('menu').classList.add('hidden');
   document.getElementById('pages').classList.remove('hidden');
   let map={charge:'boxCharge',activate:'boxActivate',withdraw:'boxWithdraw',users:'boxUsers'};
@@ -259,6 +235,10 @@ async function loadAll(){
   try{ withdrawalsList=await callRpc('list_all_withdrawals_secure',{}); if(!Array.isArray(withdrawalsList)) withdrawalsList=[]; }catch(e){ withdrawalsList=[]; }
   await loadUsers();
   renderCharge(); renderActive(); renderWithdraw(); renderUsers();
+  let saved = sessionStorage.getItem('adminTab');
+  if(saved && ['charge','activate','withdraw','users'].includes(saved)){
+    showTab(saved, true);
+  }
 }
 async function loadUsers(){
   try{
@@ -276,7 +256,6 @@ function renderUsers(){
   document.getElementById('listUsers').innerHTML=list.map(u=>{ return '<div class="req"><b>'+esc(u.name||'بدون اسم')+'</b><p>'+esc(u.phone||'')+'<br>'+esc(u.gov||' - ')+'<br>الرصيد: <span class="userBal">'+esc(u.balance||0)+' جنيه</span><br>'+(u.created_at?esc(new Date(u.created_at).toLocaleString('ar-EG')):'')+'</p><button class="waBtn" onclick="chatUser(\''+esc(u.phone)+'\')">كلم العميل واتساب</button><button class="delBtn" onclick="askDeleteUser(\''+esc(u.id)+'\',\''+esc(u.name||'بدون اسم')+'\',\''+esc(u.phone||'')+'\')">🗑️ حذف المستخدم</button></div>'; }).join('');
 }
 async function chatUser(phone){ await sendWhatsApp(phone,'اهلا بيك في موقعنا، '); }
-// حذف المستخدم
 function askDeleteUser(id, name, phone){
   if(!id) return;
   showConfirm('حذف المستخدم؟','متأكد عايز تحذف '+name+' ('+phone+') ؟\nهيمسح حسابه وطلباته وشحنه وسحبه كلها، ومش هينفع يرجع.', async()=>{
