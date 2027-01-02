@@ -78,7 +78,7 @@ input:focus{border-color:#d8b56d}
 <button class="btn" id="confirmBtn" onclick="confirmRecharge()">تأكيد الشحن <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
 </div>
 <div class="card"><h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> خطوات الشحن</h3><div class="steps"><b>1.</b> اختار المبلغ وطريقة الدفع<br><b>2.</b> حول المبلغ على الرقم / الرابط<br><b>3.</b> خد سكرين شوت وارفعه فوق<br><b>4.</b> هنضيف الرصيد بعد المراجعة في خلال دقائق</div></div>
-<div class="nav"><a href="home.html" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>الرئيسية</span></a><a href="notifications.html" data-nav="notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>الإشعارات</span></a><a href="account.html" data-nav="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg><span>صفحتي</span></a><button class="logoutBtn" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>خروج</span></button></div>
+<div class="nav"><a href="home.html" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>الرئيسية</span></a><a href="notifications.html" data-nav="notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>الإشعارات</span><span id="notifDot" class="notifDot">0</span></a><a href="account.html" data-nav="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg><span>صفحتي</span></a><button class="logoutBtn" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>خروج</span></button></div>
 <div class="brandFooter"><b>Hamada Riyad</b> ©2027</div>
 <div class="overlay" id="loadOv"><div class="popup"><div class="spinner"></div><h3>جاري المعالجة...</h3><p style="font-size:13px;margin-top:6px">بنرفع الصورة وبنرسل طلب الشحن...</p></div></div>
 <div class="overlay" id="okOv"><div class="popup"><div class="popIcon ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><h3>تم استلام طلبك</h3><p style="font-size:13px;line-height:1.7;margin-top:6px">تم استلام طلب الشحن بنجاح.<br>جاري مراجعة صورة التحويل وسيتم إضافة الرصيد خلال دقائق.</p><button onclick="goHome()" style="margin-top:16px;background:linear-gradient(110deg,#b88d48,#e8cc8b);color:#172235;border:none;padding:11px 34px;border-radius:11px;font-weight:800;cursor:pointer">حسناً</button></div></div>
@@ -115,6 +115,7 @@ async function callRpc(name,body){
   return j;
 }
 async function callRpcSafe(name,body){ try{ return await callRpc(name,body); }catch(e){ return null; } }
+function logout(){ sessionStorage.clear(); location.href='index.html'; }
 let curMethod='فودافون كاش', curMethodKey='vodafone_cash', shotData='', shotFile=null;
 let isSending=false;
 function showErr(title,msg){ document.getElementById('errTitle').innerText=title; document.getElementById('errMsg').innerText=msg; document.getElementById('errOv').classList.add('show'); }
@@ -168,6 +169,10 @@ async function confirmRecharge(){
     let ok=await callRpc('create_deposit_secure',{p_amount:amt,p_method:curMethodKey,p_from:from,p_receipt_url:shotUrl});
     if(ok===false || ok===null) throw new Error('الحساب مش مربوط - سجل خروج ودخول تاني مرة واحدة');
     if(typeof ok==='object' && ok!==null && 'success' in ok && !ok.success) throw new Error('الحساب مش مربوط - سجل خروج ودخول تاني مرة واحدة');
+    try{
+      const _adminPhone="01299991920";
+      await fetch(SB_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SB_KEY,apikey:SB_KEY},body:JSON.stringify({to:_adminPhone,mode:"order_admin",pkg:"طلب شحن - "+amt+" جنيه - "+curMethod,name:"من رقم: "+from,actNum:from,price:amt})});
+    }catch(e){}
     document.getElementById('loadOv').classList.remove('show');
     showOk('تم','تم انشاء طلب شحن حسابك بمبلغ '+amt+' ج من رقم '+from+' وجاري المراجعة');
     checkNotifDot();
