@@ -19,6 +19,7 @@ button svg{width:16px;height:16px}
 .badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
 .wait{background:rgba(245,158,11,.15);color:#fde68a}.done{background:rgba(34,197,94,.15);color:#a7f3d0}.no{background:rgba(220,38,38,.15);color:#fca5a5}
 .waBtn{background:#25D366;color:#fff}
+.delBtn{background:#dc2626;color:#fff}
 .tabs{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
 .tabs button{flex:1;padding:18px;font-size:17px;color:#172235;min-width:100px;margin:0;background:linear-gradient(110deg,#b88d48,#e8cc8b)}
 .hidden{display:none}
@@ -272,9 +273,21 @@ function renderUsers(){
   document.getElementById('countUsers').innerText=list.length;
   document.getElementById('cUsers').innerText='('+ (usersList||[]).length +')';
   if(!list.length){ document.getElementById('listUsers').innerHTML='<p style="text-align:center;color:#8899b0;padding:20px">لسه مفيش مستخدمين</p>'; return; }
-  document.getElementById('listUsers').innerHTML=list.map(u=>{ return '<div class="req"><b>'+esc(u.name||'بدون اسم')+'</b><p>'+esc(u.phone||'')+'<br>'+esc(u.gov||' - ')+'<br>الرصيد: <span class="userBal">'+esc(u.balance||0)+' جنيه</span><br>'+(u.created_at?esc(new Date(u.created_at).toLocaleString('ar-EG')):'')+'</p><button class="waBtn" onclick="chatUser(\''+esc(u.phone)+'\')">كلم العميل واتساب</button></div>'; }).join('');
+  document.getElementById('listUsers').innerHTML=list.map(u=>{ return '<div class="req"><b>'+esc(u.name||'بدون اسم')+'</b><p>'+esc(u.phone||'')+'<br>'+esc(u.gov||' - ')+'<br>الرصيد: <span class="userBal">'+esc(u.balance||0)+' جنيه</span><br>'+(u.created_at?esc(new Date(u.created_at).toLocaleString('ar-EG')):'')+'</p><button class="waBtn" onclick="chatUser(\''+esc(u.phone)+'\')">كلم العميل واتساب</button><button class="delBtn" onclick="askDeleteUser(\''+esc(u.id)+'\',\''+esc(u.name||'بدون اسم')+'\',\''+esc(u.phone||'')+'\')">🗑️ حذف المستخدم</button></div>'; }).join('');
 }
 async function chatUser(phone){ await sendWhatsApp(phone,'اهلا بيك في موقعنا، '); }
+// حذف المستخدم
+function askDeleteUser(id, name, phone){
+  if(!id) return;
+  showConfirm('حذف المستخدم؟','متأكد عايز تحذف '+name+' ('+phone+') ؟\nهيمسح حسابه وطلباته وشحنه وسحبه كلها، ومش هينفع يرجع.', async()=>{
+    try{
+      await callRpc('delete_user_admin',{p_user_id:id});
+      showPop('ok','تم الحذف','تم حذف المستخدم وكل طلباته بنجاح',()=>loadAll());
+    }catch(e){
+      showPop('err','فشل الحذف','مش قادر احذف - لازم تعمل الـ RPC في Supabase الأول.\n\n'+e.message);
+    }
+  }, true);
+}
 function renderCharge(){
   let charge=depositsList||[];
   document.getElementById('countCharge').innerText=charge.length;
