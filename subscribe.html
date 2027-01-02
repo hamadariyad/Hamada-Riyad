@@ -56,7 +56,7 @@ select option{background:#17243a}
 <div class="ok" id="okBox">تم ارسال طلبك بنجاح</div>
 <button class="btnGold" id="sendBtn" onclick="checkAndSubscribe()">ارسال طلب</button>
 </div>
-<div class="nav"><a href="home.html"><span>الرئيسية</span></a><a href="notifications.html"><span>الإشعارات</span></a><a href="account.html"><span>صفحتي</span></a></div>
+<div class="nav"><a href="home.html"><span>الرئيسية</span></a><a href="notifications.html"><span>الإشعارات</span><span id="notifDot" class="notifDot">0</span></a><a href="account.html"><span>صفحتي</span></a></div>
 <script>
 const SUPA_URL = "https://pmclqzwwbednvytijrsh.supabase.co";
 const SB_URL = SUPA_URL;
@@ -83,6 +83,16 @@ async function callRpc(name,body){
   return j;
 }
 async function callRpcSafe(name,body){ try{ return await callRpc(name,body); }catch(e){ return null; } }
+async function checkNotifDot(){
+  let c=await callRpcSafe('get_unread_count_secure',{});
+  let dot=document.getElementById('notifDot');
+  if(!dot) return;
+  c=typeof c==='number'?c:0;
+  if(c>0){ dot.style.display='flex'; dot.innerText = c>99 ? '99+' : String(c); }
+  else { dot.style.display='none'; }
+}
+checkNotifDot();
+setInterval(checkNotifDot, 30000);
 let myName='';
 async function loadProfile(){
   let p=await callRpcSafe('get_my_profile_secure',{});
