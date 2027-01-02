@@ -142,7 +142,7 @@ async function sendCode(){
   document.getElementById('phoneError').style.display='none';
   setSendBtn('جاري الإرسال...',true);
   try{
-    let r=await fetch(SUPA_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SUPA_KEY,apikey:SUPA_KEY},body:JSON.stringify({to:to20(p),mode:"otp"})});
+    let r=await fetch(SUPA_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SUPA_KEY,apikey:SUPA_KEY},body:JSON.stringify({to:p,mode:"otp"})});
     if(!r.ok) throw new Error('فشل ارسال الكود');
   }catch(e){ showResult('error','مشكلة','مش قادر ابعت الكود دلوقتي، حاول تاني'); setSendBtn('إرسال كود التحقق',false); return; }
   document.getElementById('phoneShow').innerText=p;
@@ -154,7 +154,7 @@ async function sendCode(){
 async function resendCode(){
   let p=document.getElementById('phone').value.trim();
   if(!p) return;
-  try{ await fetch(SUPA_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SUPA_KEY,apikey:SUPA_KEY},body:JSON.stringify({to:to20(p),mode:"otp"})}); showResult('success','تم','تم إعادة إرسال الكود'); startTimer(); }catch(e){ showResult('error','مشكلة','مش قادر ابعت الكود دلوقتي'); }
+  try{ await fetch(SUPA_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SUPA_KEY,apikey:SUPA_KEY},body:JSON.stringify({to:p,mode:"otp"})}); showResult('success','تم','تم إعادة إرسال الكود'); startTimer(); }catch(e){ showResult('error','مشكلة','مش قادر ابعت الكود دلوقتي'); }
 }
 function backTo1(){setStep(1)}
 let t=120,ti;function startTimer(){clearInterval(ti);t=120;document.getElementById('timer').innerText=t;ti=setInterval(()=>{t--;document.getElementById('timer').innerText=t;if(t<=0)clearInterval(ti)},1000)}
@@ -168,12 +168,12 @@ async function verifyCode(){
   let p=document.getElementById('phone').value.trim();
   if(code.length!==6){showResult('error','خطأ','اكتب الكود 6 أرقام');return}
   try{
-    let r=await fetch(SUPA_URL+'/rest/v1/rpc/verify_otp_secure',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_phone:to20(p),p_code:code})});
+    let r=await fetch(SUPA_URL+'/rest/v1/rpc/verify_otp_secure',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_phone:p,p_code:code})});
     let ok=await r.json();
     if(Array.isArray(ok)) ok=ok[0];
     if(typeof ok==='object'&&ok!==null) ok=ok.result??ok.is_valid??ok.verify_otp_secure??ok.success??false;
     if(ok!==true){
-      let r2=await fetch(SUPA_URL+'/rest/v1/rpc/verify_otp_secure',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_phone:p,p_code:code})});
+      let r2=await fetch(SUPA_URL+'/rest/v1/rpc/verify_otp_secure',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_phone:to20(p),p_code:code})});
       let ok2=await r2.json(); if(Array.isArray(ok2)) ok2=ok2[0]; if(typeof ok2==='object'&&ok2!==null) ok2=ok2.result??ok2.is_valid??ok2.verify_otp_secure??ok2.success??false;
       if(ok2!==true){showResult('error','الكود غلط','الكود غلط او انتهى، جرب تاني');return}
       ok=true;
