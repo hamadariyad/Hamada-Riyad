@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101827">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
 <title>تسجيل الدخول</title>
 <style>
 :root{--navy:#101827;--navy2:#17243a;--gold:#d8b56d;--gold2:#f0d69a;--text:#f7f3e9;--muted:#aab4c3;--line:rgba(216,181,109,.25)}
@@ -72,7 +74,6 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,181,109,.12)}
 <div class="modal-layer" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="result-icon" id="resultIcon"><svg id="iconErr" viewBox="0 0 52 52" aria-hidden="true" style="display:none"><line x1="16" y1="16" x2="36" y2="36"></line><line x1="36" y1="16" x2="16" y2="36"></line></svg><svg id="iconOk" viewBox="0 0 52 52" aria-hidden="true" style="display:none"><path d="M14 27 L22 35 L39 17"></path></svg></div><h3 id="modalTitle">تنبيه</h3><p id="modalMessage"></p><button type="button" onclick="closeResult()">حسناً</button></div></div>
 <script>
 if(location.protocol==='http:'){location.replace('https://'+location.host+location.pathname+location.search);}
-// --- كاسر حلقة الرفرش: لو الصفحة اتحولت 3 مرات ورا بعض في 8 ثواني، امسح الجلسة البايظة ووقف ---
 (function(){
   try{
     let now = Date.now();
