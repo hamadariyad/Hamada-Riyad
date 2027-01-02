@@ -121,6 +121,7 @@ if(location.protocol==='http:'){ location.replace('https://'+location.host+locat
 let otpVerified=false, verifiedCode='';
 const SUPA_URL = "https://pmclqzwwbednvytijrsh.supabase.co";
 const SUPA_KEY = "sb_publishable_sxTz08lxbgu3mznDBin4uQ_CyM4aKce";
+function to20(p){ p=String(p||'').trim(); if(p.startsWith('20')) return p; if(p.startsWith('0')) return '20'+p.slice(1); return p; }
 function setDate(){let d=new Date();document.getElementById('dateNow').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',year:'numeric'})+' - '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}setDate();
 function showResult(type,title,message){
   const icon=document.getElementById("resultIcon");
@@ -139,28 +140,21 @@ async function sendCode(){
   let p=document.getElementById('phone').value.trim();
   if(p.length!==11||!p.startsWith('01')){showResult('error','خطأ','اكتب رقم واتساب صح 11 رقم ويبدأ بـ 01');return}
   document.getElementById('phoneError').style.display='none';
-  setSendBtn('جاري الفحص...',true);
-  try{
-    let chk=await fetch(SUPA_URL+'/rest/v1/rpc/check_phone_exists_secure',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_phone:p})});
-    let exists=await chk.json();
-    if(Array.isArray(exists)) exists=exists[0];
-    if(typeof exists==='object'&&exists!==null) exists=exists.exists??exists.result??exists.check_phone_exists_secure;
-    if(exists===true){ document.getElementById('phoneError').style.display='flex'; setSendBtn('إرسال كود التحقق',false); return; }
-  }catch(e){}
   setSendBtn('جاري الإرسال...',true);
   try{
-    let r=await fetch(SUPA_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SUPA_KEY,apikey:SUPA_KEY},body:JSON.stringify({to:p,mode:"otp"})});
+    let r=await fetch(SUPA_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SUPA_KEY,apikey:SUPA_KEY},body:JSON.stringify({to:to20(p),mode:"otp"})});
     if(!r.ok) throw new Error('فشل ارسال الكود');
   }catch(e){ showResult('error','مشكلة','مش قادر ابعت الكود دلوقتي، حاول تاني'); setSendBtn('إرسال كود التحقق',false); return; }
   document.getElementById('phoneShow').innerText=p;
   setStep(2);startTimer();
   setTimeout(()=>{let first=document.querySelector('.otp'); if(first){first.focus(); first.click();}},100);
   setSendBtn('إرسال كود التحقق',false);
+  showResult('success','تم','بعتنا الكود على واتساب، اكتبه هنا');
 }
 async function resendCode(){
   let p=document.getElementById('phone').value.trim();
   if(!p) return;
-  try{ await fetch(SUPA_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SUPA_KEY,apikey:SUPA_KEY},body:JSON.stringify({to:p,mode:"otp"})}); showResult('success','تم','تم إعادة إرسال الكود'); startTimer(); }catch(e){ showResult('error','مشكلة','مش قادر ابعت الكود دلوقتي'); }
+  try{ await fetch(SUPA_URL+"/functions/v1/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+SUPA_KEY,apikey:SUPA_KEY},body:JSON.stringify({to:to20(p),mode:"otp"})}); showResult('success','تم','تم إعادة إرسال الكود'); startTimer(); }catch(e){ showResult('error','مشكلة','مش قادر ابعت الكود دلوقتي'); }
 }
 function backTo1(){setStep(1)}
 let t=120,ti;function startTimer(){clearInterval(ti);t=120;document.getElementById('timer').innerText=t;ti=setInterval(()=>{t--;document.getElementById('timer').innerText=t;if(t<=0)clearInterval(ti)},1000)}
@@ -174,11 +168,16 @@ async function verifyCode(){
   let p=document.getElementById('phone').value.trim();
   if(code.length!==6){showResult('error','خطأ','اكتب الكود 6 أرقام');return}
   try{
-    let r=await fetch(SUPA_URL+'/rest/v1/rpc/verify_otp_secure',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_phone:p,p_code:code})});
+    let r=await fetch(SUPA_URL+'/rest/v1/rpc/verify_otp_secure',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_phone:to20(p),p_code:code})});
     let ok=await r.json();
     if(Array.isArray(ok)) ok=ok[0];
     if(typeof ok==='object'&&ok!==null) ok=ok.result??ok.is_valid??ok.verify_otp_secure??ok.success??false;
-    if(ok!==true){showResult('error','الكود غلط','الكود غلط او انتهى، جرب تاني');return}
+    if(ok!==true){
+      let r2=await fetch(SUPA_URL+'/rest/v1/rpc/verify_otp_secure',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_phone:p,p_code:code})});
+      let ok2=await r2.json(); if(Array.isArray(ok2)) ok2=ok2[0]; if(typeof ok2==='object'&&ok2!==null) ok2=ok2.result??ok2.is_valid??ok2.verify_otp_secure??ok2.success??false;
+      if(ok2!==true){showResult('error','الكود غلط','الكود غلط او انتهى، جرب تاني');return}
+      ok=true;
+    }
     otpVerified=true; verifiedCode=code; showResult('success','تم التحقق','تم التحقق بنجاح، أكمل بياناتك');
     setTimeout(()=>{closeResult(); setStep(3);},1000);
   }catch(e){ showResult('error','مشكلة','مش قادر اتحقق دلوقتي'); }
@@ -201,7 +200,6 @@ try{
     if(sj && sj.user) { authId = sj.user.id; token = sj.access_token; }
   }
   if(!authId || !token){ showResult('error','مشكلة','مش قادر اعمل الحساب، الرقم ده ممكن يكون مسجل قبل كده، سجل دخول'); return; }
-  // امان: التسجيل عن طريق RPC فقط، مفيش insert مباشر
   let rr = await fetch(SUPA_URL + '/rest/v1/rpc/create_my_profile_secure',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p_phone:phone,p_name:fullName,p_gov:g})});
   if(!rr.ok){
     {
